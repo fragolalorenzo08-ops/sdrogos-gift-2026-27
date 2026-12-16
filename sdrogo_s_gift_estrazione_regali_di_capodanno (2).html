@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sdrogo's Gift! - Secret Santa & Rullino '90</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Plus Jakarta Sans, Caveat (scritte Polaroid) e Share Tech Mono (datario retro) -->
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Permanent+Marker&family=Plus+Jakarta+Sans:wght@700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <!-- Confetti per festeggiamenti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top center, #18133a 0%, #09090b 85%);
+            color: #f8fafc;
+            min-height: 100vh;
+            padding-bottom: 92px; /* Spazio per la Bottom Tab Bar */
+            overscroll-behavior-y: contain;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .font-handwriting {
+            font-family: 'Caveat', cursive;
+        }
+        .font-marker {
+            font-family: 'Permanent Marker', cursive;
+        }
+        .font-led {
+            font-family: 'Share Tech Mono', 'JetBrains Mono', monospace;
+        }
+        /* Cornice Polaroid autentica */
+        .polaroid-card {
+            background: linear-gradient(180deg, #ffffff 0%, #f5f4ef 100%);
+            padding: 12px 12px 20px 12px;
+            border-radius: 4px;
+            box-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.8), 0 0 1px rgba(255, 255, 255, 0.5);
+            color: #1e293b;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+        }
+        .polaroid-card:hover {
+            transform: translateY(-4px) rotate(0deg) !important;
+            box-shadow: 0 22px 38px -10px rgba(245, 158, 11, 0.28);
+            z-index: 10;
+        }
+        /* Animazione Ken Burns per Slideshow */
+        @keyframes kenBurns {
+            0% { transform: scale(1) translate(0, 0); }
+            50% { transform: scale(1.07) translate(-1.2%, -1%); }
+            100% { transform: scale(1) translate(0, 0); }
+        }
+        .animate-ken-burns {
+            animation: kenBurns 7s ease-in-out infinite;
+        }
+        /* Flash bianco fotocamere anni '90 */
+        @keyframes cameraFlashAnim {
+            0% { opacity: 0.96; }
+            100% { opacity: 0; }
+        }
+        .flash-active {
+            animation: cameraFlashAnim 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* Gratta e vinci canvas */
+        #scratch-canvas {
+            touch-action: none;
+            cursor: crosshair;
+        }
+        .fade-in {
+            animation: fadeIn 0.28s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Safe area iOS per bottom bar */
+        .pb-safe {
+            padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-400 selection:text-slate-950 flex flex-col">
+
+    <!-- Overlay Flash Bianco allo Scatto -->
+    <div id="camera-flash-overlay" class="fixed inset-0 bg-white pointer-events-none opacity-0 z-[100]"></div>
+
+    <!-- =====================================================================
+         BANNER STATO DATABASE (VISIBILE SOLO IN MODALITÀ DEMO LOCALE)
+         ===================================================================== -->
+    <div id="mode-banner" class="hidden bg-amber-500/15 border-b border-amber-500/30 text-amber-200 px-3 py-1.5 text-center text-[11px]">
+        <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-center gap-1.5">
+            <span id="banner-text">
+                🟡 <strong>Modalità Demo Locale:</strong> Dati salvati solo qui. 
+                <button onclick="openConfigModal()" class="underline font-bold text-amber-400 hover:text-amber-300">
+                    Collega Firebase Gratuito
+                </button>
+            </span>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         HEADER COMPATTO + BARRA UTENTE PERSISTENTE
+         ===================================================================== -->
+    <header class="pt-4 pb-3 px-4 border-b border-slate-800/70 bg-slate-950/60 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+            <div>
+                <h1 onclick="handleSecretTitleTap()" class="cursor-pointer select-none text-xl sm:text-2xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-500 active:scale-95 transition-transform">
+                    Sdrogo's Gift! 🎁
+                </h1>
+                <div class="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
+                    <span id="event-status-badge" class="text-emerald-400 font-semibold">Iscrizioni Aperte</span>
+                    <span>•</span>
+                    <span id="darkroom-header-badge" class="text-rose-400 font-semibold">🏮 Camera Oscura</span>
+                </div>
+            </div>
+
+            <!-- Badge Utente Loggato (visibile solo dopo login unico) -->
+            <div id="logged-user-pill" class="hidden flex items-center gap-2 bg-slate-900 border border-slate-700/80 rounded-2xl px-3 py-1.5 shadow-md">
+                <div class="text-right">
+                    <div id="header-user-name" class="text-xs font-bold text-white leading-tight truncate max-w-[95px] sm:max-w-[140px]">Nome</div>
+                    <div id="header-shots-left" class="font-led text-[11px] text-amber-400 leading-tight">📸 20/20</div>
+                </div>
+                <button onclick="logoutUser()" title="Esci / Cambia utente"
+                    class="ml-1 px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[11px] font-bold transition">
+                    Esci
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         CONTENITORE PRINCIPALE
+         ===================================================================== -->
+    <main class="flex-1 w-full max-w-3xl mx-auto px-4 pt-5 pb-8">
+
+        <!-- Area Notifiche Toast (Sostituisce window.alert) -->
+        <div id="toast-container" class="hidden mb-4 p-3.5 rounded-2xl border text-xs sm:text-sm font-medium fade-in flex items-center justify-between gap-3 shadow-lg">
+            <span id="toast-message"></span>
+            <button onclick="hideToast()" class="text-current opacity-70 hover:opacity-100 font-bold px-1.5">✕</button>
+        </div>
+
+        <!-- ===================================================================
+             SCHEDA 1: REGALO (LOGIN UNICO, INDIZI & GRATTA E VINCI SECRET SANTA)
+             =================================================================== -->
+        <section id="view-regalo" class="fade-in max-w-xl mx-auto space-y-5">
+
+            <!-- A) SCHERMATA ACCESSO / REGISTRAZIONE UNICA (Se non loggato) -->
+            <div id="auth-gateway-card" class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
+                <div class="text-center">
+                    <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-bold mb-2">
+                        Accesso Unico Serata
+                    </span>
+                    <h2 class="text-xl font-extrabold text-white">Entra in Sdrogo's Gift!</h2>
+                    <p class="text-slate-400 text-xs mt-1">
+                        Accedi o registrati una sola volta per sbloccare il tuo Secret Santa e il Rullino Polaroid da 20 scatti.
+                    </p>
+                </div>
+
+                <!-- Switch tra "Nuovo Partecipante" e "Ho già un PIN" -->
+                <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-950 rounded-2xl border border-slate-800">
+                    <button type="button" onclick="toggleAuthMode('register')" id="btn-auth-register"
+                        class="py-2.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 shadow transition">
+                        ✨ Mi Registro Ora
+                    </button>
+                    <button type="button" onclick="toggleAuthMode('login')" id="btn-auth-login"
+                        class="py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition">
+                        🔑 Ho già il PIN
+                    </button>
+                </div>
+
+                <!-- Form Registrazione -->
+                <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Il tuo Nome / Soprannome</label>
+                        <input type="text" id="reg-name" required maxlength="22" placeholder="Es. Marco, SdrogoKing..."
+                            class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-amber-400 transition">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Crea il tuo PIN Segreto (4 cifre)</label>
+                        <input type="password" id="reg-pin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Es. 1234"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 tracking-widest font-mono text-lg focus:outline-none focus:border-amber-400 transition">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                            3 Indizi / Desideri per il tuo regalo <span class="text-slate-500 font-normal">(Opzionale)</span>
+                        </label>
+                        <textarea id="reg-hints" rows="2" maxlength="140" placeholder="Es. Taglia L, adoro i calzini strani, no profumi..."
+                            class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-amber-400 transition"></textarea>
+                        <p class="text-[11px] text-slate-500 mt-1">Li leggerà solo chi ti pescherà!</p>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 transition active:scale-[0.99]">
+                        Registrati ed Entra 🎉
+                    </button>
+                </form>
+
+                <!-- Form Login Rapido -->
+                <form id="login-form" onsubmit="handleLogin(event)" class="hidden space-y-4">
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Chi sei?</label>
+                        <select id="login-user-select" required
+                            class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-400 transition">
+                            <option value="">-- Seleziona il tuo nome --</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Il tuo PIN (4 cifre)</label>
+                        <input type="password" id="login-pin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 tracking-widest font-mono text-lg focus:outline-none focus:border-amber-400 transition">
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-extrabold text-sm shadow-lg transition active:scale-[0.99]">
+                        Entra con il mio Profilo 🔓
+                    </button>
+                </form>
+            </div>
+
+            <!-- B) AREA PERSONALE LOGGATA (SECRET SANTA + GRATTA E VINCI + I MIEI INDIZI) -->
+            <div id="user-gift-dashboard" class="hidden space-y-5">
+
+                <!-- Box Stato Estrazione / Gratta e Vinci -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl text-center">
+                    
+                    <!-- Stato 1: In attesa che l'Admin avvii l'estrazione -->
+                    <div id="waiting-draw-state" class="py-4 space-y-3">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-3xl animate-bounce">
+                            ⏳
+                        </div>
+                        <h2 class="text-lg font-extrabold text-white">Sei dentro, <span id="dash-user-name" class="text-amber-400"></span>!</h2>
+                        <p class="text-slate-300 text-xs sm:text-sm max-w-sm mx-auto leading-relaxed">
+                            L'estrazione dei regali non è ancora partita. Nel frattempo puoi già iniziare a scattare foto nella scheda <strong>"Scatta 📸"</strong>!
+                        </p>
+                    </div>
+
+                    <!-- Stato 2: Estrazione Avvenuta -> Biglietto GRATTA E VINCI -->
+                    <div id="scratch-card-state" class="hidden space-y-4">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-bold mb-1">
+                                ✨ Estrazione Completata!
+                            </span>
+                            <h2 class="text-lg sm:text-xl font-extrabold text-white">Gratta col dito per scoprire a chi fare il regalo!</h2>
+                        </div>
+
+                        <!-- Contenitore Biglietto Gratta e Vinci (Layer inferiore con nome + Canvas argentato sopra) -->
+                        <div class="relative w-full max-w-sm mx-auto rounded-2xl overflow-hidden border-2 border-amber-400/80 shadow-2xl bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-950 select-none">
+                            
+                            <!-- Contenuto Segreto Sotto la Patina -->
+                            <div class="p-6 min-h-[210px] flex flex-col items-center justify-center text-center">
+                                <span class="text-[11px] uppercase tracking-widest text-amber-400 font-bold">Devi fare il regalo a:</span>
+                                <div id="secret-target-name" class="text-3xl sm:text-4xl font-extrabold text-white my-2 tracking-tight">
+                                    NOME
+                                </div>
+                                <div id="secret-target-hints-box" class="mt-2 w-full bg-white/10 border border-white/15 rounded-xl p-3 text-left">
+                                    <div class="text-[10px] uppercase font-bold text-amber-300 mb-0.5">💡 I suoi indizi / desideri:</div>
+                                    <p id="secret-target-hints" class="text-xs text-slate-200 italic leading-snug">
+                                        Nessun indizio inserito. Vai a sentimento!
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Patina Argentata Grattabile (HTML5 Canvas) -->
+                            <canvas id="scratch-canvas" class="absolute inset-0 w-full h-full z-10 transition-opacity duration-500"></canvas>
+                        </div>
+
+                        <div class="flex items-center justify-center gap-3 pt-1">
+                            <button type="button" id="reveal-all-scratch-btn" onclick="revealFullScratchCard()"
+                                class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-slate-700 transition">
+                                ✨ Rivela tutto subito
+                            </button>
+                            <button type="button" id="reset-scratch-btn" onclick="initScratchCanvas()"
+                                class="hidden px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition">
+                                🔒 Copri di nuovo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Box Modifica i Propri Indizi Regalo -->
+                <div class="bg-slate-900/75 border border-slate-800 rounded-2xl p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-white">📝 I tuoi Indizi Regalo</h3>
+                        <span class="text-[11px] text-slate-400">Visibili solo a chi ti pesca</span>
+                    </div>
+                    <form onsubmit="handleUpdateMyHints(event)" class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="my-hints-edit-input" maxlength="140" placeholder="Scrivi 3 indizi (es. Taglia M, colori scuri, gadget tech...)"
+                            class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs sm:text-sm focus:outline-none focus:border-amber-400">
+                        <button type="submit" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs whitespace-nowrap transition">
+                            Salva Indizi
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- C) LISTA PARTECIPANTI ISCRITTI (SEMPRE VISIBILE) -->
+            <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-bold text-white">👥 Gruppo Partecipanti</h3>
+                    <span id="participants-count" class="px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-400 text-xs font-bold">0</span>
+                </div>
+                <div id="participants-list" class="flex flex-wrap gap-2"></div>
+                <p id="empty-participants-msg" class="text-slate-500 text-xs italic">
+                    Nessun partecipante ancora iscritto. Sii il primo!
+                </p>
+            </div>
+        </section>
+
+        <!-- ===================================================================
+             SCHEDA 2: SCATTA (RULLINO POLAROID ANNI '90 - 20 SCATTI A TESTA)
+             =================================================================== -->
+        <section id="view-scatta" class="hidden fade-in max-w-xl mx-auto space-y-5">
+
+            <!-- Avviso se non loggato -->
+            <div id="cam-not-logged-box" class="bg-slate-900/90 border border-slate-800 rounded-3xl p-7 text-center space-y-4">
+                <div class="text-4xl">📷</div>
+                <h2 class="text-lg font-extrabold text-white">Accedi per usare il tuo Rullino '90</h2>
+                <p class="text-slate-400 text-xs sm:text-sm">
+                    Ogni partecipante ha <strong>20 scatti Polaroid</strong> per la serata. Registrati o inserisci il tuo PIN nella scheda <strong>Regalo</strong> per iniziare!
+                </p>
+                <button onclick="switchTab('regalo')" class="px-5 py-3 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg">
+                    Vai al Login / Registrazione →
+                </button>
+            </div>
+
+            <!-- Interfaccia Fotocamera Usa e Getta Attiva -->
+            <div id="cam-active-interface" class="hidden space-y-4">
+
+                <!-- Plancia Superiore Fotocamera Retro -->
+                <div class="bg-zinc-900 border-2 border-zinc-700/90 rounded-2xl p-4 flex items-center justify-between shadow-xl">
+                    <div class="flex items-center gap-3">
+                        <span class="w-3 h-3 rounded-full bg-rose-500 animate-pulse"></span>
+                        <div>
+                            <div class="text-[11px] uppercase tracking-wider text-zinc-400 font-bold">Kodak FunSaver '90</div>
+                            <div class="text-xs text-white font-semibold">Rullino di <span id="cam-user-label" class="text-amber-400"></span></div>
+                        </div>
+                    </div>
+                    <!-- Contatore LED Scatti Rimasti -->
+                    <div class="bg-black border border-zinc-700 px-3.5 py-2 rounded-xl text-right">
+                        <div class="text-[9px] text-zinc-500 uppercase tracking-widest">Scatti Rimasti</div>
+                        <div id="cam-shots-counter" class="font-led text-2xl text-amber-400 leading-none mt-0.5">20 / 20</div>
+                    </div>
+                </div>
+
+                <!-- Controlli Scatto / Upload -->
+                <div id="cam-controls-wrapper" class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-4">
+                    
+                    <!-- Step 1: Mirino Live o Carica da Galleria -->
+                    <div id="cam-source-selector" class="space-y-4">
+                        <!-- Mirino Video Live -->
+                        <div id="live-video-container" class="hidden relative rounded-2xl overflow-hidden bg-black border-2 border-zinc-700 aspect-[4/3]">
+                            <video id="camera-video-feed" autoplay playsinline class="w-full h-full object-cover"></video>
+                            <!-- Mirino ottico anni '90 -->
+                            <div class="absolute inset-0 pointer-events-none border-[14px] border-black/30 flex items-center justify-center">
+                                <div class="w-14 h-14 border border-amber-400/70 rounded-sm"></div>
+                            </div>
+                            <div class="absolute bottom-3 inset-x-0 flex justify-center items-center gap-4 px-4">
+                                <button type="button" onclick="toggleCameraFacing()" class="p-3 rounded-full bg-zinc-900/85 text-white border border-zinc-600 text-xs font-bold backdrop-blur active:scale-95">
+                                    🔄 Gira
+                                </button>
+                                <button type="button" onclick="captureLivePhoto()" class="w-16 h-16 rounded-full bg-amber-500 border-4 border-white shadow-xl active:scale-90 transition flex items-center justify-center text-2xl">
+                                    📸
+                                </button>
+                                <button type="button" onclick="stopCameraStream()" class="p-3 rounded-full bg-rose-900/85 text-white border border-rose-700 text-xs font-bold backdrop-blur active:scale-95">
+                                    ✕ Chiudi
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Pulsanti di Scatto -->
+                        <div id="cam-start-buttons" class="grid grid-cols-2 gap-3">
+                            <button type="button" onclick="startCameraStream()"
+                                class="py-5 px-3 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 hover:from-amber-300 hover:to-orange-500 text-slate-950 font-extrabold text-xs sm:text-sm flex flex-col items-center justify-center gap-1.5 shadow-lg transition active:scale-95">
+                                <span class="text-3xl">📷</span>
+                                <span>Scatta Foto Live</span>
+                            </button>
+
+                            <label class="cursor-pointer py-5 px-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-xs sm:text-sm flex flex-col items-center justify-center gap-1.5 transition active:scale-95">
+                                <span class="text-3xl">🖼️</span>
+                                <span>Carica da Galleria</span>
+                                <input type="file" id="gallery-file-input" accept="image/*" onchange="handleGalleryFileSelect(event)" class="hidden">
+                            </label>
+                        </div>
+
+                        <p class="text-[11px] text-center text-slate-400 leading-relaxed">
+                            Pellicola fissa <strong>Anni '90 (640×480 VGA)</strong> con flash caldo, vignettatura, grana analogica e datario arancione impresso.
+                        </p>
+                    </div>
+
+                    <!-- Step 2: Anteprima Polaroid Sviluppata + Dedica a Pennarello -->
+                    <div id="cam-preview-editor" class="hidden space-y-4 fade-in">
+                        <div class="text-center">
+                            <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold mb-3">
+                                ✨ Anteprima Pellicola Anni '90
+                            </span>
+                            <div class="polaroid-card max-w-xs mx-auto transform -rotate-1">
+                                <img id="retro-preview-img" src="" alt="Anteprima Polaroid" class="w-full aspect-[4/3] object-cover bg-zinc-900 rounded-sm">
+                                <input type="text" id="polaroid-caption-input" maxlength="36" placeholder="Scrivi una dedica a pennarello..."
+                                    class="w-full mt-3 bg-transparent border-b border-slate-300 text-slate-800 placeholder-slate-400 font-handwriting text-2xl text-center focus:outline-none focus:border-amber-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 pt-1">
+                            <button type="button" onclick="discardPreviewPhoto()"
+                                class="py-3 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
+                                🗑️ Scarta (0 scatti usati)
+                            </button>
+                            <button type="button" id="save-polaroid-btn" onclick="commitPolaroidToRoll()"
+                                class="py-3 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-lg transition">
+                                💾 Salva nel Rullino (-1)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rullino Esaurito (20/20 scatti usati) -->
+                <div id="cam-roll-finished-box" class="hidden bg-rose-950/40 border border-rose-800/60 rounded-3xl p-6 text-center space-y-2">
+                    <div class="text-4xl">🎞️</div>
+                    <h3 class="text-lg font-extrabold text-white">Rullino Terminato! (20/20)</h3>
+                    <p class="text-slate-300 text-xs sm:text-sm">
+                        Hai scattato tutte e 20 le tue Polaroid della serata! Vai nella scheda <strong>Bacheca</strong> per controllare lo sviluppo.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================
+             SCHEDA 3: BACHECA (CAMERA OSCURA & GALLERIA POLAROID + REAZIONI)
+             =================================================================== -->
+        <section id="view-bacheca" class="hidden fade-in space-y-5">
+
+            <!-- STATO A: CAMERA OSCURA CHIUSA -->
+            <div id="darkroom-locked-view" class="max-w-xl mx-auto bg-zinc-950 border-2 border-rose-900/60 rounded-3xl p-7 text-center shadow-2xl relative overflow-hidden">
+                <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(225,29,72,0.14)_0%,transparent_70%)] pointer-events-none"></div>
+                <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-rose-950 border border-rose-700/80 flex items-center justify-center text-3xl shadow-inner animate-pulse">
+                    🏮
+                </div>
+                <h2 class="text-2xl font-extrabold text-rose-400 tracking-tight">Camera Oscura Attiva</h2>
+                <p class="text-slate-300 text-xs sm:text-sm mt-2 max-w-md mx-auto leading-relaxed">
+                    Come nei veri rullini usa e getta anni '90, nessuno può vedere gli scatti finché l'organizzatore non sviluppa il rullino!
+                </p>
+
+                <div class="my-5 inline-block bg-black/90 border border-rose-800/60 rounded-2xl px-6 py-4">
+                    <div class="text-[10px] uppercase tracking-widest text-rose-300/80 font-bold">Foto del gruppo in attesa</div>
+                    <div id="darkroom-total-counter" class="font-led text-4xl text-rose-500 mt-1">0 FOTO</div>
+                </div>
+
+                <p id="auto-unlock-info" class="text-xs text-slate-400">
+                    Scatta le tue foto nella scheda <strong>"Scatta 📸"</strong>!
+                </p>
+            </div>
+
+            <!-- STATO B: RULLINO SVILUPPATO (GALLERIA POLAROID + REAZIONI + SLIDESHOW) -->
+            <div id="darkroom-unlocked-view" class="hidden space-y-5">
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
+                            <span>✨ Polaroid Sviluppate</span>
+                            <span id="gallery-total-badge" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 text-xs font-bold">0</span>
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Metti una reazione alle foto o scaricale con tutta la cornice!</p>
+                    </div>
+                    <button onclick="openSlideshowModal()"
+                        class="w-full sm:w-auto px-4 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-extrabold text-xs shadow-lg transition flex items-center justify-center gap-2">
+                        <span>🎬 Avvia Slideshow Serata</span>
+                    </button>
+                </div>
+
+                <!-- Griglia Responsive delle Polaroid -->
+                <div id="polaroid-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 pt-1">
+                    <!-- Popolato dinamicamente via JS -->
+                </div>
+
+                <p id="empty-gallery-msg" class="hidden text-center text-slate-500 py-10 text-sm">
+                    Il rullino è stato sviluppato, ma nessuno ha ancora scattato foto!
+                </p>
+            </div>
+        </section>
+
+        <!-- ===================================================================
+             SCHEDA 4: ADMIN (VISIBILE SOLO DOPO ACCESSO SEGRETO)
+             =================================================================== -->
+        <section id="view-admin" class="hidden fade-in max-w-xl mx-auto space-y-5">
+
+            <!-- Dashboard Admin -->
+            <div id="admin-dashboard" class="hidden space-y-5">
+
+                <!-- 1. Controlli Secret Santa -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-base font-extrabold text-white">1. Estrazione Secret Santa</h2>
+                            <p class="text-xs text-slate-400">Permutazione circolare senza auto-pescate</p>
+                        </div>
+                        <button onclick="logoutAdmin()" class="text-xs text-slate-400 hover:text-white underline">Esci</button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button onclick="runSecretSantaDraw()"
+                            class="py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-extrabold text-xs shadow-lg transition">
+                            🎲 Avvia / Rifai Estrazione
+                        </button>
+                        <button onclick="toggleRegistrationLock()" id="toggle-lock-btn"
+                            class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold text-xs border border-slate-700 transition">
+                            🔒 Blocca Iscrizioni
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. Controlli Camera Oscura -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                    <div>
+                        <h2 class="text-base font-extrabold text-white">2. Camera Oscura & Sviluppo 📸</h2>
+                        <p class="text-xs text-slate-400">Sblocca tutte le Polaroid del gruppo subito o imposta un timer</p>
+                    </div>
+
+                    <button onclick="toggleDarkroomUnlock()" id="toggle-darkroom-btn"
+                        class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg transition">
+                        ✨ Sviluppa Rullino (Sblocca Foto Ora)
+                    </button>
+
+                    <div class="pt-3 border-t border-slate-800">
+                        <label class="block text-xs font-semibold text-slate-400 mb-1.5">
+                            Oppure programma sblocco automatico (es. 1 Gennaio ore 12:00):
+                        </label>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="datetime-local" id="auto-unlock-datetime"
+                                class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs focus:outline-none focus:border-amber-400">
+                            <button onclick="saveAutoUnlockTime()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
+                                Imposta Timer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Gestione Partecipanti & Foto -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                    <h3 class="text-sm font-extrabold text-white">Partecipanti & Scatti</h3>
+                    <div id="admin-participants-list" class="divide-y divide-slate-800"></div>
+
+                    <div class="pt-3 border-t border-slate-800">
+                        <h4 class="text-xs font-bold text-slate-300 uppercase mb-2">Moderazione Foto (<span id="admin-photo-count">0</span>)</h4>
+                        <div id="admin-photos-list" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-56 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+
+                <!-- 4. Configurazione Database & Reset -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <button onclick="openConfigModal()" class="text-xs text-indigo-400 hover:text-indigo-300 font-bold underline">
+                        ⚙️ Configura Database Firebase
+                    </button>
+                    <button onclick="askResetConfirmation()" class="text-xs text-rose-400 hover:text-rose-300 font-bold underline">
+                        🗑️ Resetta Tutto l'Evento
+                    </button>
+                </div>
+
+                <div id="reset-confirm-box" class="hidden bg-rose-950/70 border border-rose-800 rounded-2xl p-4 text-center space-y-3">
+                    <p class="text-xs text-rose-200 font-medium">Attenzione: eliminerai tutti i partecipanti, gli abbinamenti e le foto!</p>
+                    <div class="flex justify-center gap-3">
+                        <button onclick="executeFullReset()" class="px-4 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold">Sì, cancella tutto</button>
+                        <button onclick="cancelResetConfirmation()" class="px-4 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs">Annulla</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =====================================================================
+         BOTTOM TAB BAR FISSA IN BASSO (3 TAB PUBBLICHE + 1 ADMIN SEGRETA)
+         ===================================================================== -->
+    <nav class="fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-lg border-t border-slate-800/90 px-2 pt-2 pb-safe shadow-[0_-10px_25px_rgba(0,0,0,0.6)]">
+        <div id="bottom-nav-grid" class="max-w-lg mx-auto grid grid-cols-3 gap-1">
+            <button onclick="switchTab('regalo')" id="nav-btn-regalo"
+                class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-amber-400 bg-amber-500/10 transition">
+                <span class="text-xl leading-none">🎁</span>
+                <span class="text-[11px] font-bold mt-1">Regalo</span>
+            </button>
+
+            <button onclick="switchTab('scatta')" id="nav-btn-scatta"
+                class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-white transition relative">
+                <span class="text-xl leading-none">📸</span>
+                <span class="text-[11px] font-bold mt-1">Scatta</span>
+            </button>
+
+            <button onclick="switchTab('bacheca')" id="nav-btn-bacheca"
+                class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-white transition relative">
+                <span class="text-xl leading-none">🎞️</span>
+                <span class="text-[11px] font-bold mt-1">Bacheca</span>
+                <span id="nav-photo-badge" class="hidden absolute top-1 right-4 sm:right-6 px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[9px] font-extrabold">0</span>
+            </button>
+
+            <button onclick="switchTab('admin')" id="nav-btn-admin"
+                class="hidden flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-white transition">
+                <span class="text-xl leading-none">🛡️</span>
+                <span class="text-[11px] font-bold mt-1">Admin</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- =====================================================================
+         MODALE SEGRETA ACCESSO ORGANIZZATORE
+         ===================================================================== -->
+    <div id="secret-admin-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 fade-in">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-base font-extrabold text-amber-400">🛡️ Accesso Organizzatore</h3>
+                <button onclick="closeSecretAdminModal()" class="text-slate-400 hover:text-white font-bold text-lg">✕</button>
+            </div>
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Codice Segreto</label>
+                    <input type="password" id="admin-pass-input" required autocomplete="off" placeholder="••••••••"
+                        class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-600 focus:outline-none focus:border-amber-400 transition">
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeSecretAdminModal()"
+                        class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
+                        Annulla
+                    </button>
+                    <button type="submit"
+                        class="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-lg transition">
+                        Entra
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODALE SLIDESHOW A SCHERMO INTERO
+         ===================================================================== -->
+    <div id="slideshow-modal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col items-center justify-between p-4 sm:p-8">
+        <div class="w-full max-w-2xl flex items-center justify-between text-white">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
+                <span class="text-xs font-bold uppercase tracking-widest text-amber-300">Sdrogo's Gift! • Rullino '90</span>
+            </div>
+            <button onclick="closeSlideshowModal()" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">
+                ✕ Chiudi
+            </button>
+        </div>
+
+        <div class="w-full max-w-2xl h-1 bg-white/15 rounded-full overflow-hidden my-3">
+            <div id="slideshow-progress" class="h-full bg-amber-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div class="flex-1 flex items-center justify-center w-full max-w-md overflow-hidden py-2">
+            <div class="polaroid-card w-full shadow-2xl">
+                <div class="overflow-hidden rounded-sm bg-black aspect-[4/3]">
+                    <img id="slideshow-img" src="" alt="Slide" class="w-full h-full object-cover animate-ken-burns">
+                </div>
+                <p id="slideshow-caption" class="font-handwriting text-2xl sm:text-3xl text-slate-800 text-center mt-3 min-h-[2rem]"></p>
+                <div class="flex justify-between items-center text-[11px] text-slate-400 mt-2 px-1 font-mono">
+                    <span id="slideshow-author"></span>
+                    <span id="slideshow-counter"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-4 pb-2">
+            <button onclick="prevSlide()" class="p-3 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-bold">⏮️</button>
+            <button onclick="toggleSlideshowPlay()" id="slideshow-play-btn" class="px-5 py-2.5 rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold">⏸️ Pausa</button>
+            <button onclick="nextSlide()" class="p-3 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-bold">⏭️</button>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODALE CONFIGURAZIONE FIREBASE (ZERO COSTI)
+         ===================================================================== -->
+    <div id="config-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 my-8">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-lg font-extrabold text-amber-400">Collega Firebase Gratuito</h3>
+                <button onclick="closeConfigModal()" class="text-slate-400 hover:text-white font-bold text-lg">✕</button>
+            </div>
+            
+            <div class="text-xs text-slate-300 space-y-2 leading-relaxed">
+                <p>Grazie alle foto VGA anni '90 (~50KB l'una), <strong>basta il solo Firestore gratuito</strong> (niente Storage o carte di credito):</p>
+                <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                    <li>Crea un progetto gratuito su <a href="https://console.firebase.google.com/" target="_blank" class="text-amber-400 underline">console.firebase.google.com</a>.</li>
+                    <li>Vai su <strong>Build → Firestore Database</strong> → <em>Crea database</em> → <strong>Avvia in modalità test</strong>.</li>
+                    <li>Nelle <strong>Impostazioni progetto</strong> (ingranaggio), crea un'app Web <code>&lt;/&gt;</code> e copia <code>firebaseConfig</code>.</li>
+                    <li>Incollalo qui sotto oppure nella costante <code>HARDCODED_FIREBASE_CONFIG</code> nel file HTML prima di pubblicarlo.</li>
+                </ol>
+            </div>
+
+            <div>
+                <textarea id="firebase-config-input" rows="5" placeholder='{"apiKey": "AIzaSy...", "authDomain": "...", "projectId": "..."}'
+                    class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-emerald-400 focus:outline-none focus:border-amber-400"></textarea>
+            </div>
+
+            <div class="flex justify-end gap-2">
+                <button onclick="closeConfigModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Chiudi</button>
+                <button onclick="saveRuntimeFirebaseConfig()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Salva e Connetti</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Canvas nascosto per elaborazione fotografica anni '90 -->
+    <canvas id="retro-processor-canvas" width="640" height="480" class="hidden"></canvas>
+
+    <!-- =====================================================================
+         LOGICA APPLICATIVA COMPLETA
+         ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, collection, onSnapshot, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // 1. CONFIGURAZIONE PRINCIPALE (PERSONALIZZATA PER SDROGO'S GIFT!)
+        // =========================================================================
+        const ADMIN_PASSWORD = "oissela";
+        const MAX_SHOTS_PER_USER = 20;
+
+        const HARDCODED_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyAbhnSLXBNPrYThV1L4P94rmZU3HQA5YZU",
+            authDomain: "sdrogo-s-gift.firebaseapp.com",
+            projectId: "sdrogo-s-gift",
+            storageBucket: "sdrogo-s-gift.firebasestorage.app",
+            messagingSenderId: "496306538849",
+            appId: "1:496306538849:web:3d8c7c1ca364a6fb96dd20",
+            measurementId: "G-ZC2Q4HMM6C"
+        };
+
+        // =========================================================================
+        // 2. STATO GLOBALE APPLICAZIONE
+        // =========================================================================
+        let db = null;
+        let useCloud = false;
+        const appId = 'sdrogos-gift-90';
+
+        let appState = {
+            isDrawn: false,
+            isLocked: false,
+            isPhotosUnlocked: false,
+            autoUnlockTimestamp: null,
+            participants: []
+        };
+
+        let photosList = [];
+        let currentSessionUserId = localStorage.getItem('sdrogo_session_uid') || null;
+        let isAdminLogged = sessionStorage.getItem('sdrogo_admin_logged') === 'true';
+
+        // Variabili Fotocamera & Audio
+        let mediaStream = null;
+        let useFrontCamera = false;
+        let pendingRetroDataUrl = null;
+        let audioCtx = null;
+
+        // Variabili Slideshow
+        let slideshowIndex = 0;
+        let slideshowTimer = null;
+        let isSlideshowPlaying = true;
+
+        // Variabile Gratta e Vinci
+        let lastRenderedTargetId = null;
+        let secretTapCount = 0;
+        let secretTapTimer = null;
+
+        // =========================================================================
+        // 3. INIZIALIZZAZIONE & DATABASE (FIRESTORE / LOCAL FALLBACK)
+        // =========================================================================
+        async function initApp() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('admin') === '1' && !isAdminLogged) {
+                setTimeout(() => openSecretAdminModal(), 300);
+            }
+
+            let configToUse = HARDCODED_FIREBASE_CONFIG;
+            if (!configToUse || !configToUse.apiKey) {
+                const saved = localStorage.getItem('sdrogo_firebase_config');
+                if (saved) {
+                    try { configToUse = JSON.parse(saved); } catch (e) {}
+                }
+            }
+
+            if (configToUse && configToUse.apiKey) {
+                await connectToFirestore(configToUse);
+            } else {
+                document.getElementById('mode-banner').classList.remove('hidden');
+                loadLocalState();
+            }
+
+            setInterval(checkAutoUnlockTimer, 5000);
+        }
+
+        async function connectToFirestore(firebaseConfig) {
+            try {
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                db = getFirestore(app);
+
+                try {
+                    await signInAnonymously(auth);
+                } catch (authErr) {
+                    console.warn("Auth anonima opzionale:", authErr.code);
+                }
+
+                useCloud = true;
+                updateBannerToCloud();
+
+                // 1. Listener Stato Evento
+                const eventRef = doc(db, 'artifacts', appId, 'public', 'data', 'events', 'capodanno_main');
+                onSnapshot(eventRef, (snap) => {
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        appState = {
+                            isDrawn: !!data.isDrawn,
+                            isLocked: !!data.isLocked,
+                            isPhotosUnlocked: !!data.isPhotosUnlocked,
+                            autoUnlockTimestamp: data.autoUnlockTimestamp || null,
+                            participants: Array.isArray(data.participants) ? data.participants : []
+                        };
+                    } else {
+                        saveEventState(appState);
+                    }
+                    checkAutoUnlockTimer();
+                    renderUI();
+                }, (err) => {
+                    console.error("Errore lettura Firestore:", err);
+                    if (err.code === 'permission-denied') {
+                        showToast("Permessi Firestore bloccati: controlla le Regole su Firebase Console.", "error");
+                    } else {
+                        showToast("Errore connessione database: " + err.message, "error");
+                    }
+                });
+
+                // 2. Listener Collezione Foto Polaroid
+                const photosCol = collection(db, 'artifacts', appId, 'public', 'data', 'polaroids');
+                onSnapshot(photosCol, (snapshot) => {
+                    const loaded = [];
+                    snapshot.forEach(docSnap => loaded.push(docSnap.data()));
+                    loaded.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                    photosList = loaded;
+                    renderUI();
+                }, (err) => {
+                    console.error("Errore lettura foto Firestore:", err);
+                });
+            } catch (err) {
+                console.error("Errore init Firebase:", err);
+                showToast("Errore di connessione a Firebase: " + err.message, "error");
+                loadLocalState();
+            }
+        }
+
+        function loadLocalState() {
+            useCloud = false;
+            const rawEvent = localStorage.getItem('sdrogo_event_state_v3');
+            if (rawEvent) {
+                try { appState = { ...appState, ...JSON.parse(rawEvent) }; } catch (e) {}
+            }
+            const rawPhotos = localStorage.getItem('sdrogo_photos_v3');
+            if (rawPhotos) {
+                try { photosList = JSON.parse(rawPhotos); } catch (e) {}
+            }
+            renderUI();
+        }
+
+        async function saveEventState(newState) {
+            appState = newState;
+            if (useCloud && db) {
+                const eventRef = doc(db, 'artifacts', appId, 'public', 'data', 'events', 'capodanno_main');
+                await setDoc(eventRef, appState);
+            } else {
+                localStorage.setItem('sdrogo_event_state_v3', JSON.stringify(appState));
+                renderUI();
+            }
+        }
+
+        async function savePhotoDoc(photoObj) {
+            if (useCloud && db) {
+                const photoRef = doc(db, 'artifacts', appId, 'public', 'data', 'polaroids', photoObj.id);
+                await setDoc(photoRef, photoObj);
+            } else {
+                const idx = photosList.findIndex(p => p.id === photoObj.id);
+                if (idx >= 0) photosList[idx] = photoObj;
+                else photosList.push(photoObj);
+                try {
+                    localStorage.setItem('sdrogo_photos_v3', JSON.stringify(photosList));
+                } catch (e) {
+                    photosList.pop();
+                    throw new Error("Memoria locale piena!");
+                }
+                renderUI();
+            }
+        }
+
+        async function deletePhotoDoc(photoId) {
+            if (useCloud && db) {
+                const photoRef = doc(db, 'artifacts', appId, 'public', 'data', 'polaroids', photoId);
+                await deleteDoc(photoRef);
+            } else {
+                photosList = photosList.filter(p => p.id !== photoId);
+                localStorage.setItem('sdrogo_photos_v3', JSON.stringify(photosList));
+                renderUI();
+            }
+        }
+
+        // =========================================================================
+        // 4. LOGIN UNICO, REGISTRAZIONE, ACCESSO ADMIN SEGRETO & GRATTA E VINCI
+        // =========================================================================
+        function getCurrentUser() {
+            if (!currentSessionUserId) return null;
+            const found = appState.participants.find(p => p.id === currentSessionUserId);
+            if (!found && appState.participants.length > 0) {
+                currentSessionUserId = null;
+                localStorage.removeItem('sdrogo_session_uid');
+            }
+            return found || null;
+        }
+
+        function setSessionUser(userId) {
+            currentSessionUserId = userId;
+            if (userId) localStorage.setItem('sdrogo_session_uid', userId);
+            else localStorage.removeItem('sdrogo_session_uid');
+            lastRenderedTargetId = null;
+            renderUI();
+        }
+
+        window.toggleAuthMode = function(mode) {
+            const regForm = document.getElementById('register-form');
+            const logForm = document.getElementById('login-form');
+            const btnReg = document.getElementById('btn-auth-register');
+            const btnLog = document.getElementById('btn-auth-login');
+
+            if (mode === 'register') {
+                regForm.classList.remove('hidden');
+                logForm.classList.add('hidden');
+                btnReg.className = "py-2.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 shadow transition";
+                btnLog.className = "py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition";
+            } else {
+                regForm.classList.add('hidden');
+                logForm.classList.remove('hidden');
+                btnLog.className = "py-2.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 shadow transition";
+                btnReg.className = "py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition";
+            }
+        };
+
+        window.handleRegister = async function(e) {
+            e.preventDefault();
+            if (appState.isLocked || appState.isDrawn) {
+                showToast("Le iscrizioni sono chiuse! Accedi con il tuo PIN.", "error");
+                return;
+            }
+            const nameInput = document.getElementById('reg-name');
+            const pinInput = document.getElementById('reg-pin');
+            const hintsInput = document.getElementById('reg-hints');
+
+            const name = nameInput.value.trim();
+            const pin = pinInput.value.trim();
+            const hints = hintsInput.value.trim();
+
+            if (!name || !/^\d{4}$/.test(pin)) {
+                showToast("Inserisci un nome valido e un PIN numerico di 4 cifre.", "error");
+                return;
+            }
+            if (appState.participants.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+                showToast("Questo nome è già registrato! Usa 'Ho già il PIN'.", "error");
+                return;
+            }
+
+            const newParticipant = {
+                id: 'u_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+                name,
+                pin,
+                hints,
+                targetId: null,
+                targetName: null
+            };
+
+            const updated = [...appState.participants, newParticipant];
+            await saveEventState({ ...appState, participants: updated });
+
+            nameInput.value = '';
+            pinInput.value = '';
+            hintsInput.value = '';
+            setSessionUser(newParticipant.id);
+            showToast(`Benvenuto ${name}! Hai 20 scatti Polaroid pronti.`, "success");
+        };
+
+        window.handleLogin = function(e) {
+            e.preventDefault();
+            const uid = document.getElementById('login-user-select').value;
+            const pin = document.getElementById('login-pin').value.trim();
+            const person = appState.participants.find(p => p.id === uid);
+
+            if (!person) {
+                showToast("Seleziona il tuo nome dalla lista.", "error");
+                return;
+            }
+            if (person.pin !== pin) {
+                showToast("PIN errato! Riprova.", "error");
+                return;
+            }
+            document.getElementById('login-pin').value = '';
+            setSessionUser(person.id);
+            showToast(`Bentornato ${person.name}!`, "success");
+        };
+
+        window.logoutUser = function() {
+            stopCameraStream();
+            setSessionUser(null);
+            showToast("Disconnesso dal profilo.", "info");
+        };
+
+        window.handleUpdateMyHints = async function(e) {
+            e.preventDefault();
+            const user = getCurrentUser();
+            if (!user) return;
+            const newHints = document.getElementById('my-hints-edit-input').value.trim();
+            const updated = appState.participants.map(p => p.id === user.id ? { ...p, hints: newHints } : p);
+            await saveEventState({ ...appState, participants: updated });
+            showToast("Indizi aggiornati!", "success");
+        };
+
+        // Accesso Admin Segreto (5 tap sul titolo o ?admin=1)
+        window.handleSecretTitleTap = function() {
+            if (isAdminLogged) {
+                switchTab('admin');
+                return;
+            }
+            secretTapCount++;
+            clearTimeout(secretTapTimer);
+            secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1800);
+
+            if (secretTapCount >= 5) {
+                secretTapCount = 0;
+                openSecretAdminModal();
+            }
+        };
+
+        window.openSecretAdminModal = function() {
+            document.getElementById('secret-admin-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('admin-pass-input').focus(), 100);
+        };
+
+        window.closeSecretAdminModal = function() {
+            document.getElementById('secret-admin-modal').classList.add('hidden');
+            document.getElementById('admin-pass-input').value = '';
+        };
+
+        window.handleAdminLogin = function(e) {
+            e.preventDefault();
+            const pass = document.getElementById('admin-pass-input').value;
+            if (pass === ADMIN_PASSWORD) {
+                isAdminLogged = true;
+                sessionStorage.setItem('sdrogo_admin_logged', 'true');
+                closeSecretAdminModal();
+                renderUI();
+                switchTab('admin');
+                showToast("Area Organizzatore sbloccata!", "success");
+            } else {
+                showToast("Codice segreto errato.", "error");
+            }
+        };
+
+        window.logoutAdmin = function() {
+            isAdminLogged = false;
+            sessionStorage.removeItem('sdrogo_admin_logged');
+            renderUI();
+            switchTab('regalo');
+            showToast("Uscito dall'Area Admin.", "info");
+        };
+
+        // Logica Biglietto Gratta e Vinci (HTML5 Canvas)
+        window.initScratchCanvas = function() {
+            const canvas = document.getElementById('scratch-canvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width || 320;
+            canvas.height = rect.height || 210;
+            canvas.style.opacity = '1';
+            canvas.style.pointerEvents = 'auto';
+
+            document.getElementById('reveal-all-scratch-btn').classList.remove('hidden');
+            document.getElementById('reset-scratch-btn').classList.add('hidden');
+
+            const ctx = canvas.getContext('2d');
+            const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            grad.addColorStop(0, '#94a3b8');
+            grad.addColorStop(0.5, '#cbd5e1');
+            grad.addColorStop(1, '#64748b');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+            ctx.font = "bold 16px 'Plus Jakarta Sans', sans-serif";
+            ctx.textAlign = 'center';
+            ctx.fillText("🪙 GRATTA QUI CON IL DITO 🪙", canvas.width / 2, canvas.height / 2 - 6);
+            ctx.font = "600 12px 'Inter', sans-serif";
+            ctx.fillText("Scopri chi riceverà il tuo regalo!", canvas.width / 2, canvas.height / 2 + 16);
+
+            let isDrawing = false;
+            let scratchedMoves = 0;
+
+            function scratchAt(clientX, clientY) {
+                const r = canvas.getBoundingClientRect();
+                const x = (clientX - r.left) * (canvas.width / r.width);
+                const y = (clientY - r.top) * (canvas.height / r.height);
+
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.beginPath();
+                ctx.arc(x, y, 26, 0, Math.PI * 2);
+                ctx.fill();
+
+                scratchedMoves++;
+                if (scratchedMoves > 38) {
+                    revealFullScratchCard();
+                }
+            }
+
+            canvas.onmousedown = (e) => { isDrawing = true; scratchAt(e.clientX, e.clientY); };
+            canvas.onmousemove = (e) => { if (isDrawing) scratchAt(e.clientX, e.clientY); };
+            window.onmouseup = () => { isDrawing = false; };
+
+            canvas.ontouchstart = (e) => {
+                isDrawing = true;
+                const t = e.touches[0];
+                scratchAt(t.clientX, t.clientY);
+            };
+            canvas.ontouchmove = (e) => {
+                if (!isDrawing) return;
+                e.preventDefault();
+                const t = e.touches[0];
+                scratchAt(t.clientX, t.clientY);
+            };
+            canvas.ontouchend = () => { isDrawing = false; };
+        };
+
+        window.revealFullScratchCard = function() {
+            const canvas = document.getElementById('scratch-canvas');
+            if (!canvas || canvas.style.opacity === '0') return;
+            canvas.style.opacity = '0';
+            canvas.style.pointerEvents = 'none';
+            document.getElementById('reveal-all-scratch-btn').classList.add('hidden');
+            document.getElementById('reset-scratch-btn').classList.remove('hidden');
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+            }
+        };
+
+        // =========================================================================
+        // 5. FOTOCAMERA ANNI '90, AUDIO OTTURATORE & FLASH
+        // =========================================================================
+        function getRemainingShots(userId) {
+            const used = photosList.filter(p => p.authorId === userId).length;
+            return Math.max(0, MAX_SHOTS_PER_USER - used);
+        }
+
+        function playPolaroidShutterSound() {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const now = audioCtx.currentTime;
+
+                const bufferSize = audioCtx.sampleRate * 0.08;
+                const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const output = noiseBuffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.015));
+                }
+                const whiteNoise = audioCtx.createBufferSource();
+                whiteNoise.buffer = noiseBuffer;
+
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(1400, now);
+
+                const clickGain = audioCtx.createGain();
+                clickGain.gain.setValueAtTime(0.6, now);
+                clickGain.gain.exponentialRampToValueAtTime(0.01, now + 0.07);
+
+                whiteNoise.connect(filter);
+                filter.connect(clickGain);
+                clickGain.connect(audioCtx.destination);
+                whiteNoise.start(now);
+
+                const motorOsc = audioCtx.createOscillator();
+                motorOsc.type = 'sawtooth';
+                motorOsc.frequency.setValueAtTime(160, now + 0.08);
+                motorOsc.frequency.linearRampToValueAtTime(240, now + 0.35);
+
+                const motorGain = audioCtx.createGain();
+                motorGain.gain.setValueAtTime(0.001, now + 0.08);
+                motorGain.gain.linearRampToValueAtTime(0.12, now + 0.12);
+                motorGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+                motorOsc.connect(motorGain);
+                motorGain.connect(audioCtx.destination);
+                motorOsc.start(now + 0.08);
+                motorOsc.stop(now + 0.4);
+            } catch (e) {}
+        }
+
+        function triggerCameraFlash() {
+            const flash = document.getElementById('camera-flash-overlay');
+            flash.classList.remove('flash-active');
+            void flash.offsetWidth;
+            flash.classList.add('flash-active');
+        }
+
+        window.startCameraStream = async function() {
+            const user = getCurrentUser();
+            if (!user || getRemainingShots(user.id) <= 0) return;
+            try {
+                stopCameraStream();
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: useFrontCamera ? "user" : "environment",
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    },
+                    audio: false
+                });
+                const videoEl = document.getElementById('camera-video-feed');
+                videoEl.srcObject = mediaStream;
+                document.getElementById('live-video-container').classList.remove('hidden');
+                document.getElementById('cam-start-buttons').classList.add('hidden');
+            } catch (err) {
+                showToast("Fotocamera diretta bloccata dal browser (usa HTTPS o 'Carica da Galleria').", "error");
+            }
+        };
+
+        window.toggleCameraFacing = function() {
+            useFrontCamera = !useFrontCamera;
+            startCameraStream();
+        };
+
+        window.stopCameraStream = function() {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(t => t.stop());
+                mediaStream = null;
+            }
+            document.getElementById('live-video-container').classList.add('hidden');
+            document.getElementById('cam-start-buttons').classList.remove('hidden');
+        };
+
+        window.captureLivePhoto = function() {
+            const videoEl = document.getElementById('camera-video-feed');
+            if (!videoEl || !videoEl.videoWidth) return;
+            triggerCameraFlash();
+            playPolaroidShutterSound();
+            applyRetro90sFilter(videoEl, videoEl.videoWidth, videoEl.videoHeight, useFrontCamera);
+            stopCameraStream();
+        };
+
+        window.handleGalleryFileSelect = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    triggerCameraFlash();
+                    playPolaroidShutterSound();
+                    applyRetro90sFilter(img, img.width, img.height, false);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        };
+
+        function applyRetro90sFilter(sourceEl, srcW, srcH, mirrorHorizontal = false) {
+            const canvas = document.getElementById('retro-processor-canvas');
+            const ctx = canvas.getContext('2d');
+            const W = 640;
+            const H = 480;
+            canvas.width = W;
+            canvas.height = H;
+
+            const targetRatio = W / H;
+            const srcRatio = srcW / srcH;
+            let drawW, drawH, offsetX, offsetY;
+
+            if (srcRatio > targetRatio) {
+                drawH = srcH;
+                drawW = srcH * targetRatio;
+                offsetX = (srcW - drawW) / 2;
+                offsetY = 0;
+            } else {
+                drawW = srcW;
+                drawH = srcW / targetRatio;
+                offsetX = 0;
+                offsetY = (srcH - drawH) / 2;
+            }
+
+            ctx.save();
+            if (mirrorHorizontal) {
+                ctx.translate(W, 0);
+                ctx.scale(-1, 1);
+            }
+            ctx.filter = 'contrast(1.08) saturate(1.18) sepia(0.18) brightness(1.02)';
+            ctx.drawImage(sourceEl, offsetX, offsetY, drawW, drawH, 0, 0, W, H);
+            ctx.restore();
+            ctx.filter = 'none';
+
+            ctx.fillStyle = 'rgba(255, 190, 110, 0.07)';
+            ctx.fillRect(0, 0, W, H);
+
+            const grad = ctx.createRadialGradient(W/2, H/2, W * 0.28, W/2, H/2, W * 0.68);
+            grad.addColorStop(0, 'rgba(0,0,0,0)');
+            grad.addColorStop(1, 'rgba(10, 5, 0, 0.48)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, H);
+
+            const imgData = ctx.getImageData(0, 0, W, H);
+            const data = imgData.data;
+            for (let i = 0; i < data.length; i += 4) {
+                const grain = (Math.random() - 0.5) * 24;
+                data[i] = Math.min(255, Math.max(0, data[i] + grain));
+                data[i+1] = Math.min(255, Math.max(0, data[i+1] + grain));
+                data[i+2] = Math.min(255, Math.max(0, data[i+2] + grain * 0.8));
+            }
+            ctx.putImageData(imgData, 0, 0);
+
+            const now = new Date();
+            const yy = String(now.getFullYear()).slice(-2);
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const dateStamp = `'${yy} ${mm} ${dd}`;
+
+            ctx.save();
+            ctx.font = "bold 24px 'Share Tech Mono', monospace";
+            ctx.textAlign = "right";
+            ctx.shadowColor = "rgba(255, 60, 0, 0.9)";
+            ctx.shadowBlur = 8;
+            ctx.fillStyle = "#ff5500";
+            ctx.fillText(dateStamp, W - 24, H - 22);
+            ctx.fillStyle = "#ffaa44";
+            ctx.fillText(dateStamp, W - 24, H - 22);
+            ctx.restore();
+
+            pendingRetroDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+
+            document.getElementById('retro-preview-img').src = pendingRetroDataUrl;
+            document.getElementById('polaroid-caption-input').value = '';
+            document.getElementById('cam-source-selector').classList.add('hidden');
+            document.getElementById('cam-preview-editor').classList.remove('hidden');
+        }
+
+        window.discardPreviewPhoto = function() {
+            pendingRetroDataUrl = null;
+            document.getElementById('cam-preview-editor').classList.add('hidden');
+            document.getElementById('cam-source-selector').classList.remove('hidden');
+        };
+
+        window.commitPolaroidToRoll = async function() {
+            const user = getCurrentUser();
+            if (!user || !pendingRetroDataUrl) return;
+            if (getRemainingShots(user.id) <= 0) {
+                showToast("Hai terminato i tuoi 20 scatti!", "error");
+                return;
+            }
+
+            const btn = document.getElementById('save-polaroid-btn');
+            btn.disabled = true;
+            btn.textContent = "Sviluppo...";
+
+            const caption = document.getElementById('polaroid-caption-input').value.trim();
+            const photoObj = {
+                id: 'p_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+                authorId: user.id,
+                authorName: user.name,
+                dataUrl: pendingRetroDataUrl,
+                caption: caption,
+                createdAt: Date.now(),
+                reactions: { fire: [], laugh: [], skull: [] }
+            };
+
+            try {
+                await savePhotoDoc(photoObj);
+                discardPreviewPhoto();
+                renderUI();
+                showToast(`📸 Scatto salvato nella Camera Oscura! Rimasti: ${getRemainingShots(user.id)}/20`, "success");
+            } catch (err) {
+                showToast(err.message || "Errore durante il salvataggio.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "💾 Salva nel Rullino (-1)";
+            }
+        };
+
+        // =========================================================================
+        // 6. REAZIONI RAPIDE, DOWNLOAD POLAROID & SLIDESHOW
+        // =========================================================================
+        window.togglePhotoReaction = async function(photoId, reactionKey) {
+            const user = getCurrentUser();
+            if (!user) {
+                showToast("Accedi col tuo profilo nella scheda Regalo per mettere reazioni!", "info");
+                return;
+            }
+            const photo = photosList.find(p => p.id === photoId);
+            if (!photo) return;
+
+            const reactions = {
+                fire: Array.isArray(photo.reactions?.fire) ? [...photo.reactions.fire] : [],
+                laugh: Array.isArray(photo.reactions?.laugh) ? [...photo.reactions.laugh] : [],
+                skull: Array.isArray(photo.reactions?.skull) ? [...photo.reactions.skull] : []
+            };
+
+            const list = reactions[reactionKey];
+            const idx = list.indexOf(user.id);
+            if (idx >= 0) list.splice(idx, 1);
+            else list.push(user.id);
+
+            await savePhotoDoc({ ...photo, reactions });
+        };
+
+        window.downloadFullPolaroid = function(photoId) {
+            const photo = photosList.find(p => p.id === photoId);
+            if (!photo) return;
+
+            const img = new Image();
+            img.onload = function() {
+                const exportCanvas = document.createElement('canvas');
+                const ctx = exportCanvas.getContext('2d');
+                exportCanvas.width = 680;
+                exportCanvas.height = 800;
+
+                ctx.fillStyle = "#faf9f5";
+                ctx.fillRect(0, 0, 680, 800);
+                ctx.strokeStyle = "#e2e0d8";
+                ctx.lineWidth = 2;
+                ctx.strokeRect(1, 1, 678, 798);
+
+                ctx.drawImage(img, 20, 24, 640, 480);
+
+                ctx.fillStyle = "#1e293b";
+                ctx.font = "bold 46px 'Caveat', cursive, sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText(photo.caption || "Capodanno Sdrogo's Gift!", 340, 610);
+
+                ctx.fillStyle = "#94a3b8";
+                ctx.font = "20px 'Inter', sans-serif";
+                ctx.fillText(`Scattata da ${photo.authorName}`, 340, 755);
+
+                const link = document.createElement('a');
+                link.download = `Polaroid_${photo.authorName}_${photo.id.slice(-4)}.png`;
+                link.href = exportCanvas.toDataURL('image/png');
+                link.click();
+            };
+            img.src = photo.dataUrl;
+        };
+
+        window.openSlideshowModal = function() {
+            if (photosList.length === 0) {
+                showToast("Nessuna foto da mostrare!", "info");
+                return;
+            }
+            slideshowIndex = 0;
+            isSlideshowPlaying = true;
+            document.getElementById('slideshow-modal').classList.remove('hidden');
+            renderCurrentSlide();
+            startSlideshowTimer();
+        };
+
+        window.closeSlideshowModal = function() {
+            clearInterval(slideshowTimer);
+            document.getElementById('slideshow-modal').classList.add('hidden');
+        };
+
+        function startSlideshowTimer() {
+            clearInterval(slideshowTimer);
+            if (!isSlideshowPlaying) return;
+            slideshowTimer = setInterval(() => nextSlide(), 4500);
+        }
+
+        window.toggleSlideshowPlay = function() {
+            isSlideshowPlaying = !isSlideshowPlaying;
+            document.getElementById('slideshow-play-btn').textContent = isSlideshowPlaying ? "⏸️ Pausa" : "▶️ Play";
+            if (isSlideshowPlaying) startSlideshowTimer();
+            else clearInterval(slideshowTimer);
+        };
+
+        window.nextSlide = function() {
+            if (photosList.length === 0) return;
+            slideshowIndex = (slideshowIndex + 1) % photosList.length;
+            renderCurrentSlide();
+        };
+
+        window.prevSlide = function() {
+            if (photosList.length === 0) return;
+            slideshowIndex = (slideshowIndex - 1 + photosList.length) % photosList.length;
+            renderCurrentSlide();
+        };
+
+        function renderCurrentSlide() {
+            const p = photosList[slideshowIndex];
+            if (!p) return;
+            document.getElementById('slideshow-img').src = p.dataUrl;
+            document.getElementById('slideshow-caption').textContent = p.caption || "Capodanno '90 ✨";
+            document.getElementById('slideshow-author').textContent = `📸 ${p.authorName}`;
+            document.getElementById('slideshow-counter').textContent = `${slideshowIndex + 1} / ${photosList.length}`;
+            document.getElementById('slideshow-progress').style.width = `${((slideshowIndex + 1) / photosList.length) * 100}%`;
+        }
+
+        // =========================================================================
+        // 7. AREA ADMIN (ESTRAZIONE, CAMERA OSCURA, RESET)
+        // =========================================================================
+        window.runSecretSantaDraw = async function() {
+            if (appState.participants.length < 2) {
+                showToast("Servono almeno 2 partecipanti per l'estrazione!", "error");
+                return;
+            }
+            const shuffled = [...appState.participants];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            const targetMap = {};
+            for (let i = 0; i < shuffled.length; i++) {
+                const nextPerson = shuffled[(i + 1) % shuffled.length];
+                targetMap[shuffled[i].id] = { id: nextPerson.id, name: nextPerson.name };
+            }
+
+            const updated = appState.participants.map(p => ({
+                ...p,
+                targetId: targetMap[p.id].id,
+                targetName: targetMap[p.id].name
+            }));
+
+            await saveEventState({
+                ...appState,
+                isDrawn: true,
+                isLocked: true,
+                participants: updated
+            });
+            lastRenderedTargetId = null;
+            showToast("🎉 Estrazione completata! Tutti possono grattare il proprio biglietto.", "success");
+        };
+
+        window.toggleRegistrationLock = async function() {
+            await saveEventState({ ...appState, isLocked: !appState.isLocked });
+            showToast(!appState.isLocked ? "Iscrizioni riaperte!" : "Iscrizioni bloccate.", "info");
+        };
+
+        window.toggleDarkroomUnlock = async function() {
+            const nextState = !appState.isPhotosUnlocked;
+            await saveEventState({
+                ...appState,
+                isPhotosUnlocked: nextState,
+                autoUnlockTimestamp: nextState ? null : appState.autoUnlockTimestamp
+            });
+            showToast(nextState ? "✨ Rullino sviluppato! Foto visibili in Bacheca." : "🏮 Camera Oscura riattivata.", "success");
+        };
+
+        window.saveAutoUnlockTime = async function() {
+            const val = document.getElementById('auto-unlock-datetime').value;
+            if (!val) {
+                showToast("Seleziona data e ora valide.", "error");
+                return;
+            }
+            await saveEventState({
+                ...appState,
+                isPhotosUnlocked: false,
+                autoUnlockTimestamp: new Date(val).getTime()
+            });
+            showToast("Timer automatico impostato!", "success");
+        };
+
+        function checkAutoUnlockTimer() {
+            if (!appState.isPhotosUnlocked && appState.autoUnlockTimestamp && Date.now() >= appState.autoUnlockTimestamp) {
+                saveEventState({ ...appState, isPhotosUnlocked: true, autoUnlockTimestamp: null });
+            }
+        }
+
+        window.removeParticipant = async function(id) {
+            const filtered = appState.participants.filter(p => p.id !== id);
+            await saveEventState({
+                ...appState,
+                isDrawn: false,
+                participants: filtered.map(p => ({ ...p, targetId: null, targetName: null }))
+            });
+            showToast("Partecipante rimosso. Ricorda di rifare l'estrazione.", "info");
+        };
+
+        window.adminDeletePhoto = async function(photoId) {
+            await deletePhotoDoc(photoId);
+            showToast("Foto eliminata.", "info");
+        };
+
+        window.askResetConfirmation = function() {
+            document.getElementById('reset-confirm-box').classList.remove('hidden');
+        };
+        window.cancelResetConfirmation = function() {
+            document.getElementById('reset-confirm-box').classList.add('hidden');
+        };
+        window.executeFullReset = async function() {
+            cancelResetConfirmation();
+            const copy = [...photosList];
+            for (const p of copy) await deletePhotoDoc(p.id);
+            await saveEventState({
+                isDrawn: false,
+                isLocked: false,
+                isPhotosUnlocked: false,
+                autoUnlockTimestamp: null,
+                participants: []
+            });
+            setSessionUser(null);
+            showToast("Evento e rullino completamente resettati!", "info");
+        };
+
+        // =========================================================================
+        // 8. RENDERING INTERFACCIA REATTIVA
+        // =========================================================================
+        function renderUI() {
+            const user = getCurrentUser();
+
+            // 1. Header & Badge Utente
+            const evBadge = document.getElementById('event-status-badge');
+            if (appState.isDrawn) {
+                evBadge.textContent = "Estrazione Effettuata ✨";
+                evBadge.className = "text-amber-400 font-semibold";
+            } else if (appState.isLocked) {
+                evBadge.textContent = "Iscrizioni Chiuse 🔒";
+                evBadge.className = "text-rose-400 font-semibold";
+            } else {
+                evBadge.textContent = "Iscrizioni Aperte 🟢";
+                evBadge.className = "text-emerald-400 font-semibold";
+            }
+
+            const drBadge = document.getElementById('darkroom-header-badge');
+            const navPhotoBadge = document.getElementById('nav-photo-badge');
+            if (photosList.length > 0) {
+                navPhotoBadge.textContent = photosList.length;
+                navPhotoBadge.classList.remove('hidden');
+            } else {
+                navPhotoBadge.classList.add('hidden');
+            }
+
+            if (appState.isPhotosUnlocked) {
+                drBadge.textContent = `📸 Sviluppate (${photosList.length})`;
+                drBadge.className = "text-emerald-400 font-semibold";
+            } else {
+                drBadge.textContent = `🏮 Camera Oscura (${photosList.length})`;
+                drBadge.className = "text-rose-400 font-semibold";
+            }
+
+            const userPill = document.getElementById('logged-user-pill');
+            if (user) {
+                userPill.classList.remove('hidden');
+                document.getElementById('header-user-name').textContent = user.name;
+                document.getElementById('header-shots-left').textContent = `📸 ${getRemainingShots(user.id)}/${MAX_SHOTS_PER_USER}`;
+            } else {
+                userPill.classList.add('hidden');
+            }
+
+            // 2. Scheda 1: Regalo (Auth Gateway vs Dashboard Personale)
+            const authCard = document.getElementById('auth-gateway-card');
+            const giftDash = document.getElementById('user-gift-dashboard');
+
+            if (!user) {
+                authCard.classList.remove('hidden');
+                giftDash.classList.add('hidden');
+
+                const sel = document.getElementById('login-user-select');
+                const prev = sel.value;
+                sel.innerHTML = '<option value="">-- Seleziona il tuo nome --</option>';
+                appState.participants.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.id;
+                    opt.textContent = p.name;
+                    if (p.id === prev) opt.selected = true;
+                    sel.appendChild(opt);
+                });
+
+                if (appState.isLocked || appState.isDrawn) {
+                    toggleAuthMode('login');
+                }
+            } else {
+                authCard.classList.add('hidden');
+                giftDash.classList.remove('hidden');
+
+                const hintsInput = document.getElementById('my-hints-edit-input');
+                if (document.activeElement !== hintsInput) {
+                    hintsInput.value = user.hints || '';
+                }
+
+                const waitBox = document.getElementById('waiting-draw-state');
+                const scratchBox = document.getElementById('scratch-card-state');
+
+                if (!appState.isDrawn || !user.targetName) {
+                    waitBox.classList.remove('hidden');
+                    scratchBox.classList.add('hidden');
+                    document.getElementById('dash-user-name').textContent = user.name;
+                    lastRenderedTargetId = null;
+                } else {
+                    waitBox.classList.add('hidden');
+                    scratchBox.classList.remove('hidden');
+
+                    document.getElementById('secret-target-name').textContent = user.targetName;
+                    const targetUser = appState.participants.find(p => p.id === user.targetId || p.name === user.targetName);
+                    const targetHints = targetUser?.hints?.trim();
+                    document.getElementById('secret-target-hints').textContent = targetHints
+                        ? `"${targetHints}"`
+                        : "Nessun indizio inserito. Vai a sentimento!";
+
+                    const targetSignature = `${user.id}_${user.targetName}`;
+                    if (lastRenderedTargetId !== targetSignature) {
+                        lastRenderedTargetId = targetSignature;
+                        setTimeout(() => initScratchCanvas(), 60);
+                    }
+                }
+            }
+
+            // Lista Partecipanti
+            const listContainer = document.getElementById('participants-list');
+            const emptyMsg = document.getElementById('empty-participants-msg');
+            document.getElementById('participants-count').textContent = appState.participants.length;
+            listContainer.innerHTML = '';
+
+            if (appState.participants.length === 0) {
+                emptyMsg.classList.remove('hidden');
+            } else {
+                emptyMsg.classList.add('hidden');
+                appState.participants.forEach(p => {
+                    const shotsUsed = photosList.filter(ph => ph.authorId === p.id).length;
+                    const isMe = user && user.id === p.id;
+                    const pill = document.createElement('span');
+                    pill.className = `px-3 py-1.5 rounded-xl border text-xs font-medium flex items-center gap-2 ${
+                        isMe ? 'bg-amber-500/15 border-amber-500/50 text-amber-200' : 'bg-slate-800/90 border-slate-700 text-slate-200'
+                    }`;
+                    pill.innerHTML = `
+                        <span class="w-2 h-2 rounded-full ${isMe ? 'bg-amber-400' : 'bg-emerald-400'}"></span>
+                        <span>${escapeHTML(p.name)}</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-950 text-slate-400 font-mono">📸 ${shotsUsed}/${MAX_SHOTS_PER_USER}</span>
+                    `;
+                    listContainer.appendChild(pill);
+                });
+            }
+
+            // 3. Scheda 2: Fotocamera '90
+            const camNotLogged = document.getElementById('cam-not-logged-box');
+            const camActive = document.getElementById('cam-active-interface');
+
+            if (!user) {
+                camNotLogged.classList.remove('hidden');
+                camActive.classList.add('hidden');
+            } else {
+                camNotLogged.classList.add('hidden');
+                camActive.classList.remove('hidden');
+                document.getElementById('cam-user-label').textContent = user.name;
+                const rem = getRemainingShots(user.id);
+                document.getElementById('cam-shots-counter').textContent = `${rem} / ${MAX_SHOTS_PER_USER}`;
+
+                if (rem <= 0) {
+                    document.getElementById('cam-controls-wrapper').classList.add('hidden');
+                    document.getElementById('cam-roll-finished-box').classList.remove('hidden');
+                } else {
+                    document.getElementById('cam-controls-wrapper').classList.remove('hidden');
+                    document.getElementById('cam-roll-finished-box').classList.add('hidden');
+                }
+            }
+
+            // 4. Scheda 3: Bacheca Foto
+            const darkLocked = document.getElementById('darkroom-locked-view');
+            const darkUnlocked = document.getElementById('darkroom-unlocked-view');
+
+            if (!appState.isPhotosUnlocked) {
+                darkLocked.classList.remove('hidden');
+                darkUnlocked.classList.add('hidden');
+                document.getElementById('darkroom-total-counter').textContent = `${photosList.length} FOTO`;
+
+                const autoInfo = document.getElementById('auto-unlock-info');
+                if (appState.autoUnlockTimestamp) {
+                    const d = new Date(appState.autoUnlockTimestamp);
+                    autoInfo.innerHTML = `⏰ Sviluppo automatico: <strong class="text-amber-400">${d.toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })}</strong>`;
+                } else {
+                    autoInfo.innerHTML = `Scatta le tue foto nella scheda <strong>"Scatta 📸"</strong>!`;
+                }
+            } else {
+                darkLocked.classList.add('hidden');
+                darkUnlocked.classList.remove('hidden');
+                document.getElementById('gallery-total-badge').textContent = photosList.length;
+
+                const grid = document.getElementById('polaroid-gallery-grid');
+                const emptyGal = document.getElementById('empty-gallery-msg');
+                grid.innerHTML = '';
+
+                if (photosList.length === 0) {
+                    emptyGal.classList.remove('hidden');
+                } else {
+                    emptyGal.classList.add('hidden');
+                    const rotations = ['-rotate-1', 'rotate-1', '-rotate-2', 'rotate-2', 'rotate-0'];
+                    photosList.forEach((photo, idx) => {
+                        const rot = rotations[idx % rotations.length];
+                        const fireArr = Array.isArray(photo.reactions?.fire) ? photo.reactions.fire : [];
+                        const laughArr = Array.isArray(photo.reactions?.laugh) ? photo.reactions.laugh : [];
+                        const skullArr = Array.isArray(photo.reactions?.skull) ? photo.reactions.skull : [];
+
+                        const myFire = user && fireArr.includes(user.id);
+                        const myLaugh = user && laughArr.includes(user.id);
+                        const mySkull = user && skullArr.includes(user.id);
+
+                        const card = document.createElement('div');
+                        card.className = `polaroid-card ${rot} flex flex-col justify-between`;
+                        card.innerHTML = `
+                            <div>
+                                <img src="${photo.dataUrl}" alt="Scatto di ${escapeHTML(photo.authorName)}" class="w-full aspect-[4/3] object-cover bg-zinc-900 rounded-sm">
+                                <p class="font-handwriting text-2xl text-slate-800 text-center mt-2.5 px-1 leading-tight min-h-[1.75rem]">
+                                    ${escapeHTML(photo.caption || '')}
+                                </p>
+                            </div>
+                            <div class="mt-3 pt-2 border-t border-slate-200 space-y-2">
+                                <div class="flex items-center justify-center gap-1.5">
+                                    <button onclick="togglePhotoReaction('${photo.id}', 'fire')"
+                                        class="px-2 py-1 rounded-full text-xs font-bold border transition active:scale-90 ${myFire ? 'bg-amber-100 border-amber-400 text-amber-900' : 'bg-slate-100 border-slate-200 text-slate-600 hover:bg-slate-200'}">
+                                        🔥 ${fireArr.length}
+                                    </button>
+                                    <button onclick="togglePhotoReaction('${photo.id}', 'laugh')"
+                                        class="px-2 py-1 rounded-full text-xs font-bold border transition active:scale-90 ${myLaugh ? 'bg-amber-100 border-amber-400 text-amber-900' : 'bg-slate-100 border-slate-200 text-slate-600 hover:bg-slate-200'}">
+                                        😂 ${laughArr.length}
+                                    </button>
+                                    <button onclick="togglePhotoReaction('${photo.id}', 'skull')"
+                                        class="px-2 py-1 rounded-full text-xs font-bold border transition active:scale-90 ${mySkull ? 'bg-amber-100 border-amber-400 text-amber-900' : 'bg-slate-100 border-slate-200 text-slate-600 hover:bg-slate-200'}">
+                                        💀 ${skullArr.length}
+                                    </button>
+                                </div>
+                                <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+                                    <span class="font-semibold truncate max-w-[130px]">📸 ${escapeHTML(photo.authorName)}</span>
+                                    <button onclick="downloadFullPolaroid('${photo.id}')" class="px-2.5 py-1 rounded bg-slate-900 text-white hover:bg-amber-500 hover:text-slate-950 font-bold transition">
+                                        ⬇ Scarica
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                        grid.appendChild(card);
+                    });
+                }
+            }
+
+            // 5. Scheda 4: Admin
+            const navGrid = document.getElementById('bottom-nav-grid');
+            const navAdminBtn = document.getElementById('nav-btn-admin');
+            const adminDash = document.getElementById('admin-dashboard');
+
+            if (isAdminLogged) {
+                navGrid.className = "max-w-lg mx-auto grid grid-cols-4 gap-1";
+                navAdminBtn.classList.remove('hidden');
+                adminDash.classList.remove('hidden');
+
+                document.getElementById('toggle-lock-btn').textContent = appState.isLocked ? "🔓 Sblocca Iscrizioni" : "🔒 Blocca Iscrizioni";
+                const drBtn = document.getElementById('toggle-darkroom-btn');
+                if (appState.isPhotosUnlocked) {
+                    drBtn.textContent = "🏮 Rimetti Foto in Camera Oscura";
+                    drBtn.className = "w-full py-3.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-400 border border-rose-800 font-bold text-xs sm:text-sm transition";
+                } else {
+                    drBtn.textContent = "✨ Sviluppa Rullino (Sblocca Foto Ora)";
+                    drBtn.className = "w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg transition";
+                }
+
+                const adminList = document.getElementById('admin-participants-list');
+                adminList.innerHTML = '';
+                appState.participants.forEach(p => {
+                    const shotsUsed = photosList.filter(ph => ph.authorId === p.id).length;
+                    const row = document.createElement('div');
+                    row.className = "py-2.5 flex items-center justify-between text-xs";
+                    row.innerHTML = `
+                        <div>
+                            <span class="font-bold text-white">${escapeHTML(p.name)}</span>
+                            <span class="ml-1.5 text-slate-500 font-mono">PIN:${escapeHTML(p.pin)}</span>
+                            <span class="ml-1.5 text-amber-400">(${shotsUsed}/20)</span>
+                        </div>
+                        <button onclick="removeParticipant('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 font-bold">
+                            Rimuovi
+                        </button>
+                    `;
+                    adminList.appendChild(row);
+                });
+
+                document.getElementById('admin-photo-count').textContent = photosList.length;
+                const adminPhotosGrid = document.getElementById('admin-photos-list');
+                adminPhotosGrid.innerHTML = '';
+                photosList.forEach(ph => {
+                    const item = document.createElement('div');
+                    item.className = "relative group rounded-lg overflow-hidden border border-slate-700 aspect-[4/3] bg-black";
+                    item.innerHTML = `
+                        <img src="${ph.dataUrl}" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-black/75 opacity-0 group-hover:opacity-100 transition flex flex-col items-center justify-center p-1 text-center">
+                            <span class="text-[10px] text-white font-bold truncate w-full">${escapeHTML(ph.authorName)}</span>
+                            <button onclick="adminDeletePhoto('${ph.id}')" class="mt-1 px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">
+                                Elimina
+                            </button>
+                        </div>
+                    `;
+                    adminPhotosGrid.appendChild(item);
+                });
+            } else {
+                navGrid.className = "max-w-lg mx-auto grid grid-cols-3 gap-1";
+                navAdminBtn.classList.add('hidden');
+                adminDash.classList.add('hidden');
+            }
+        }
+
+        // =========================================================================
+        // 9. NAVIGAZIONE BOTTOM TAB BAR, MODALI & UTILITY
+        // =========================================================================
+        window.switchTab = function(tabName) {
+            if (tabName === 'admin' && !isAdminLogged) return;
+            if (tabName !== 'scatta') stopCameraStream();
+            ['regalo', 'scatta', 'bacheca', 'admin'].forEach(t => {
+                const view = document.getElementById('view-' + t);
+                const btn = document.getElementById('nav-btn-' + t);
+                if (t === tabName) {
+                    view.classList.remove('hidden');
+                    btn.className = "flex flex-col items-center justify-center py-1.5 rounded-2xl text-amber-400 bg-amber-500/15 transition relative";
+                } else {
+                    view.classList.add('hidden');
+                    if (t === 'admin' && !isAdminLogged) {
+                        btn.className = "hidden flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-white transition relative";
+                    } else {
+                        btn.className = "flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-white transition relative";
+                    }
+                }
+            });
+            hideToast();
+        };
+
+        window.openConfigModal = function() {
+            document.getElementById('config-modal').classList.remove('hidden');
+        };
+        window.closeConfigModal = function() {
+            document.getElementById('config-modal').classList.add('hidden');
+        };
+
+        window.saveRuntimeFirebaseConfig = async function() {
+            const raw = document.getElementById('firebase-config-input').value.trim();
+            try {
+                const start = raw.indexOf('{');
+                const end = raw.lastIndexOf('}');
+                if (start === -1 || end === -1) throw new Error();
+                const cleanStr = raw.slice(start, end + 1)
+                    .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+                    .replace(/'/g, '"');
+                const parsed = JSON.parse(cleanStr);
+                localStorage.setItem('sdrogo_firebase_config', JSON.stringify(parsed));
+                closeConfigModal();
+                await connectToFirestore(parsed);
+                showToast("Connesso a Firebase!", "success");
+            } catch (e) {
+                showToast("Formato JSON non valido.", "error");
+            }
+        };
+
+        function updateBannerToCloud() {
+            document.getElementById('mode-banner').classList.add('hidden');
+        }
+
+        function showToast(msg, type = "info") {
+            const box = document.getElementById('toast-container');
+            document.getElementById('toast-message').textContent = msg;
+            box.className = "mb-4 p-3.5 rounded-2xl border text-xs sm:text-sm font-medium fade-in flex items-center justify-between gap-3 shadow-lg ";
+            if (type === "error") box.className += "bg-rose-950/95 border-rose-700 text-rose-200";
+            else if (type === "success") box.className += "bg-emerald-950/95 border-emerald-700 text-emerald-200";
+            else box.className += "bg-indigo-950/95 border-indigo-700 text-indigo-200";
+            box.classList.remove('hidden');
+        }
+
+        window.hideToast = function() {
+            document.getElementById('toast-container').classList.add('hidden');
+        };
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Avvio
+        initApp();
+    </script>
+</body>
+</html>
