@@ -11,9 +11,9 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Sdrogo's Cam">
     <!-- Carica il file logo.png dal repository GitHub -->
-    <link id="pwa-apple-icon" rel="apple-touch-icon" href="logo.png">
-    <link rel="icon" type="image/png" href="logo.png">
-    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Sdrogo%27s%20Cam%22%2C%22short_name%22%3A%22Sdrogo%27s%20Cam%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23141210%22%2C%22theme_color%22%3A%22%23ffd200%22%2C%22orientation%22%3A%22portrait%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22logo.png%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D">
+    <link id="pwa-apple-icon" rel="apple-touch-icon" href="logo.png?v=2">
+    <link rel="icon" type="image/png" href="logo.png?v=2">
+    <link id="pwa-manifest-link" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Sdrogo%27s%20Cam%22%2C%22short_name%22%3A%22Sdrogo%27s%20Cam%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23141210%22%2C%22theme_color%22%3A%22%23ffd200%22%2C%22orientation%22%3A%22portrait%22%7D">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- JSZip per scaricare l'intero album in un solo clic -->
@@ -2195,6 +2195,32 @@
         // =========================================================================
         // 10. PWA: BANNER "AGGIUNGI ALLA SCHERMATA HOME"
         // =========================================================================
+        (function setupAbsolutePwaManifest() {
+            try {
+                const base = window.location.href.split('?')[0].split('#')[0].replace(/\/[^/]*$/, '/');
+                const logoUrl = base + 'logo.png?v=2';
+                const appleIcon = document.getElementById('pwa-apple-icon');
+                if (appleIcon) appleIcon.href = logoUrl;
+
+                const manifest = {
+                    name: "Sdrogo's Cam",
+                    short_name: "Sdrogo's Cam",
+                    start_url: base,
+                    display: "standalone",
+                    background_color: "#141210",
+                    theme_color: "#ffd200",
+                    orientation: "portrait",
+                    icons: [
+                        { src: logoUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" },
+                        { src: logoUrl, sizes: "192x192", type: "image/png", purpose: "any" }
+                    ]
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+                const link = document.getElementById('pwa-manifest-link');
+                if (link) link.href = URL.createObjectURL(blob);
+            } catch (e) {}
+        })();
+
         let deferredInstallPrompt = null;
 
         function isAppInstalledStandalone() {
