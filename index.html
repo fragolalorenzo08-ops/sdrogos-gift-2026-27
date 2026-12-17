@@ -3,17 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Sdrogo's Cam '90 - Rullino & Sfide</title>
+    <title>Sdrogo's Cam</title>
     <!-- PWA Meta Tags (Installabile su iOS e Android come App vera) -->
     <meta name="theme-color" content="#141210">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="SdrogoCam '90">
-    <link id="pwa-apple-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%23141210'/%3E%3Crect x='22' y='46' width='136' height='94' rx='18' fill='%23ffd200'/%3E%3Ccircle cx='90' cy='93' r='28' fill='%23141210'/%3E%3Ccircle cx='90' cy='93' r='16' fill='%23ff5a1f'/%3E%3Crect x='116' y='58' width='26' height='14' rx='5' fill='%23141210'/%3E%3Ccircle cx='44' cy='64' r='6' fill='%23e11d48'/%3E%3C/svg%3E">
-    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Sdrogo%27s%20Cam%20%2790%22%2C%22short_name%22%3A%22SdrogoCam%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23141210%22%2C%22theme_color%22%3A%22%23ffd200%22%2C%22orientation%22%3A%22portrait%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20512%20512%27%253E%253Crect%20width%3D%27512%27%20height%3D%27512%27%20rx%3D%27110%27%20fill%3D%27%2523141210%27%2F%253E%253Crect%20x%3D%2764%27%20y%3D%27130%27%20width%3D%27384%27%20height%3D%27268%27%20rx%3D%2750%27%20fill%3D%27%2523ffd200%27%2F%253E%253Ccircle%20cx%3D%27256%27%20cy%3D%27264%27%20r%3D%2780%27%20fill%3D%27%2523141210%27%2F%253E%253Ccircle%20cx%3D%27256%27%20cy%3D%27264%27%20r%3D%2746%27%20fill%3D%27%2523ff5a1f%27%2F%253E%253Crect%20x%3D%27330%27%20y%3D%27164%27%20width%3D%2774%27%20height%3D%2740%27%20rx%3D%2714%27%20fill%3D%27%2523141210%27%2F%253E%253Ccircle%20cx%3D%27124%27%20cy%3D%27182%27%20r%3D%2718%27%20fill%3D%27%2523e11d48%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D">
+    <meta name="apple-mobile-web-app-title" content="Sdrogo's Cam">
+    <!-- Carica il file logo.png dal repository GitHub -->
+    <link id="pwa-apple-icon" rel="apple-touch-icon" href="logo.png">
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Sdrogo%27s%20Cam%22%2C%22short_name%22%3A%22Sdrogo%27s%20Cam%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23141210%22%2C%22theme_color%22%3A%22%23ffd200%22%2C%22orientation%22%3A%22portrait%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22logo.png%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- JSZip per scaricare l'intero album in un solo clic -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
     <!-- Confetti -->
@@ -54,7 +58,7 @@
         .font-led {
             font-family: 'Share Tech Mono', monospace;
         }
-        /* Card stile Kodak /pellicola */
+        /* Card stile Kodak / pellicola */
         .glass-card {
             background: rgba(28, 24, 21, 0.86);
             backdrop-filter: blur(14px);
@@ -93,11 +97,19 @@
         /* Ken Burns per Slideshow */
         @keyframes kenBurns {
             0% { transform: scale(1) translate(0, 0); }
-            50% { transform: scale(1.07) translate(-1%, -1%); }
+            50% { transform: scale(1.09) translate(-1.5%, -1%); }
             100% { transform: scale(1) translate(0, 0); }
         }
         .animate-ken-burns {
-            animation: kenBurns 7s ease-in-out infinite;
+            animation: kenBurns 8s ease-in-out infinite;
+        }
+        /* Transizione fluida ingresso Polaroid slideshow */
+        @keyframes slidePolaroidIn {
+            0% { opacity: 0; transform: scale(0.95) rotate(-1.5deg) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg) translateY(0); }
+        }
+        .slide-transition-in {
+            animation: slidePolaroidIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
         .fade-in {
             animation: fadeIn 0.26s ease-out forwards;
@@ -105,6 +117,23 @@
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
+        }
+        /* Animazione podio */
+        @keyframes podiumRise {
+            0% { transform: scaleY(0.1); opacity: 0; transform-origin: bottom; }
+            70% { transform: scaleY(1.06); opacity: 1; transform-origin: bottom; }
+            100% { transform: scaleY(1); opacity: 1; transform-origin: bottom; }
+        }
+        .podium-animate {
+            animation: podiumRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            transform-origin: bottom;
+        }
+        @keyframes goldGlow {
+            0%, 100% { box-shadow: 0 0 18px rgba(255, 210, 0, 0.35); }
+            50% { box-shadow: 0 0 32px rgba(255, 210, 0, 0.68); }
+        }
+        .podium-first-glow {
+            animation: podiumRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards, goldGlow 2.4s ease-in-out infinite;
         }
         .pb-safe {
             padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
@@ -122,12 +151,10 @@
          ===================================================================== -->
     <div id="pwa-fullscreen-gate" class="hidden fixed inset-0 z-[90] bg-[#110f0d] flex flex-col items-center justify-center p-6 text-center">
         <div class="max-w-sm w-full glass-card rounded-3xl p-7 space-y-5 shadow-2xl border border-[#ffd200]/35">
-            <div class="w-20 h-20 mx-auto rounded-2xl bg-[#ffd200] flex items-center justify-center text-4xl shadow-lg shadow-yellow-500/20">
-                📸
-            </div>
+            <img src="logo.png" alt="Sdrogo's Cam" class="w-24 h-24 mx-auto rounded-3xl shadow-2xl shadow-yellow-500/25 border-2 border-[#ffd200]/50 object-cover" onerror="this.style.display='none'">
             <div>
                 <h1 class="text-2xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[#ffd200] via-[#ffb703] to-[#ff5a1f]">
-                    Sdrogo's Cam '90
+                    Sdrogo's Cam
                 </h1>
                 <p class="text-slate-300 text-xs sm:text-sm mt-2 leading-relaxed">
                     Per usare la fotocamera usa e getta a schermo intero e non perdere i tuoi 20 scatti, <strong>installa l'app sul telefono</strong>.
@@ -143,7 +170,7 @@
                 <div class="font-bold text-[#ffd200]">Come fare su iPhone (Safari):</div>
                 <div>1. Tocca l'icona <strong>Condividi ⬆️</strong> in basso</div>
                 <div>2. Scorri e scegli <strong>Aggiungi alla schermata Home</strong></div>
-                <div>3. Apri l'app dalla nuova icona <strong>SdrogoCam</strong>!</div>
+                <div>3. Apri l'app dalla nuova icona <strong>Sdrogo's Cam</strong>!</div>
             </div>
 
             <button onclick="bypassPwaGate()" class="block mx-auto text-[11px] text-slate-500 hover:text-slate-300 underline pt-1">
@@ -162,26 +189,50 @@
         <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
             <div>
                 <h1 onclick="handleSecretTitleTap()" class="cursor-pointer select-none text-xl sm:text-2xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[#ffd200] via-[#ffb703] to-[#ff5a1f] active:scale-95 transition-transform">
-                    Sdrogo's Cam '90 📸
+                    Sdrogo's Cam
                 </h1>
                 <div class="flex items-center gap-2 text-[11px] text-stone-400 mt-0.5">
                     <span id="darkroom-header-badge" class="text-rose-400 font-semibold">🏮 Camera Oscura</span>
                     <span>•</span>
-                    <span id="challenges-header-count" class="text-[#ffd200] font-bold">40 sfide</span>
+                    <span id="challenges-header-count" class="text-[#ffd200] font-bold">80 sfide</span>
                 </div>
             </div>
 
-            <!-- Profilo rapido utente -->
-            <div id="header-user-pill" class="hidden flex items-center gap-2 bg-yellow-400/10 border border-yellow-400/30 rounded-2xl px-3 py-1.5 shadow-md">
-                <div class="text-right">
-                    <div id="header-user-name" class="text-xs font-bold text-white leading-tight truncate max-w-[100px]">Nome</div>
-                    <div id="header-shots-left" class="font-led text-[11px] text-[#ffd200] leading-tight">20/20</div>
-                </div>
-                <button onclick="openChangeNameModal()" title="Cambia nome"
-                    class="ml-1 px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-stone-200 text-[10px] font-bold transition">
-                    ✏️
+            <div class="flex items-center gap-2">
+                <!-- Pulsante rapido Audio / Effetti Sonori -->
+                <button onclick="toggleAudioPanel()" id="header-audio-btn" title="Effetti sonori"
+                    class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-sm transition active:scale-95">
+                    🔊
                 </button>
+
+                <!-- Profilo rapido utente -->
+                <div id="header-user-pill" class="hidden flex items-center gap-2 bg-yellow-400/10 border border-yellow-400/30 rounded-2xl px-3 py-1.5 shadow-md">
+                    <div class="text-right">
+                        <div id="header-user-name" class="text-xs font-bold text-white leading-tight truncate max-w-[100px]">Nome</div>
+                        <div id="header-shots-left" class="font-led text-[11px] text-[#ffd200] leading-tight">20/20</div>
+                    </div>
+                    <button onclick="openChangeNameModal()" title="Cambia nome"
+                        class="ml-1 px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-stone-200 text-[10px] font-bold transition">
+                        ✏️
+                    </button>
+                </div>
             </div>
+        </div>
+
+        <!-- Mini Pannello Controllo Effetti Sonori -->
+        <div id="audio-settings-panel" class="hidden max-w-3xl mx-auto mt-3 p-3 rounded-2xl bg-[#1f1b17] border border-[#ffd200]/30 flex flex-wrap items-center justify-between gap-3 text-xs shadow-xl fade-in">
+            <label class="flex items-center gap-2 font-bold text-amber-200 cursor-pointer">
+                <input type="checkbox" id="sfx-enabled-toggle" onchange="updateSfxEnabled(this.checked)" class="accent-amber-400 w-4 h-4">
+                <span>Effetti sonori attivi</span>
+            </label>
+            <div class="flex items-center gap-2 flex-1 min-w-[150px] max-w-[240px]">
+                <span class="text-stone-400 text-[11px]">Vol.</span>
+                <input type="range" id="sfx-volume-slider" min="0" max="100" value="75" oninput="updateSfxVolume(this.value)" class="w-full accent-amber-400">
+                <span id="sfx-volume-label" class="font-led text-[#ffd200] w-8 text-right">75%</span>
+            </div>
+            <button onclick="testShutterSfx()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-amber-400 hover:text-slate-950 font-bold text-[11px] transition">
+                ▶ Test
+            </button>
         </div>
     </header>
 
@@ -193,9 +244,9 @@
         <!-- Banner Installazione App (Schermata Home) -->
         <div id="pwa-install-banner" class="hidden mb-4 p-3.5 rounded-2xl bg-gradient-to-r from-[#ffd200]/20 to-[#ff5a1f]/20 border border-[#ffd200]/45 backdrop-blur-md flex items-center justify-between gap-3 shadow-xl fade-in">
             <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-[#ffd200] flex items-center justify-center text-xl shrink-0 shadow-md">📸</div>
+                <img src="logo.png" alt="Logo" class="w-10 h-10 rounded-xl object-cover shrink-0 shadow-md border border-[#ffd200]/40" onerror="this.style.display='none'">
                 <div class="min-w-0">
-                    <div class="text-xs font-extrabold text-white leading-tight">Installa SdrogoCam '90</div>
+                    <div class="text-xs font-extrabold text-white leading-tight">Installa Sdrogo's Cam</div>
                     <div id="pwa-install-subtitle" class="text-[11px] text-amber-200/90 leading-snug">Aggiungi alla schermata Home per aprirla a schermo intero!</div>
                 </div>
             </div>
@@ -222,9 +273,7 @@
 
             <!-- Se l'utente non ha ancora inserito il nome -->
             <div id="welcome-name-card" class="glass-card rounded-3xl p-6 text-center space-y-4 shadow-2xl">
-                <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-3xl shadow-lg shadow-amber-500/20">
-                    🎞️
-                </div>
+                <img src="logo.png" alt="Sdrogo's Cam" class="w-20 h-20 mx-auto rounded-2xl shadow-lg shadow-amber-500/20 border-2 border-[#ffd200]/40 object-cover" onerror="this.style.display='none'">
                 <div>
                     <h2 class="text-xl font-extrabold text-white">Prendi la tua Usa e Getta!</h2>
                     <p class="text-slate-300 text-xs sm:text-sm mt-1 leading-relaxed">
@@ -427,14 +476,14 @@
         </section>
 
         <!-- ===================================================================
-             SCHEDA 2B: CLASSIFICA LIVE (PODIO & PUNTEGGI)
+             SCHEDA 3: CLASSIFICA LIVE (PODIO & PUNTEGGI)
              =================================================================== -->
         <section id="view-classifica" class="hidden fade-in max-w-xl mx-auto space-y-4">
             <div class="glass-card rounded-3xl p-5 text-center space-y-2 shadow-xl">
-                <div class="text-3xl">🏆</div>
+                <button onclick="playWinnerFanfareSfx()" title="Suona fanfara vincitore" class="text-3xl hover:scale-110 active:scale-95 transition inline-block">🏆</button>
                 <h2 class="text-xl font-extrabold text-white">Classifica Sdrogo's Cam</h2>
                 <p class="text-xs text-slate-300">
-                    Ogni sfida ha il suo punteggio (<strong>+10 → +50 PT</strong>). Scatto libero: <strong>+5 PT</strong> • Ogni reazione ricevuta: <strong>+1 PT</strong>.
+                    Ogni sfida ha il suo punteggio (<strong>+10 → +50 PT</strong>). Scatto libero: <strong>+5 PT</strong>.
                 </p>
             </div>
 
@@ -452,7 +501,7 @@
         </section>
 
         <!-- ===================================================================
-             SCHEDA 3: BACHECA (CAMERA OSCURA & GALLERIA POLAROID + REAZIONI)
+             SCHEDA 4: BACHECA (CAMERA OSCURA & GALLERIA POLAROID + REAZIONI)
              =================================================================== -->
         <section id="view-bacheca" class="hidden fade-in space-y-5">
 
@@ -485,48 +534,72 @@
                             <span>✨ Polaroid Sviluppate</span>
                             <span id="gallery-total-badge" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 text-xs font-bold">0</span>
                         </h2>
-                        <p class="text-xs text-slate-400 mt-0.5">Reagisci alle foto o scaricale con tutta la cornice Polaroid!</p>
+                        <p class="text-xs text-slate-400 mt-0.5">Scarica le singole Polaroid o tutto l'album in un colpo solo!</p>
                     </div>
-                    <button onclick="openSlideshowModal()"
-                        class="w-full sm:w-auto px-4 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-extrabold text-xs shadow-lg transition flex items-center justify-center gap-2">
-                        <span>🎬 Avvia Slideshow</span>
-                    </button>
+                    <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                        <button id="download-album-btn" onclick="downloadAllAlbumZip()"
+                            class="w-full sm:w-auto px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-bold text-xs shadow-lg transition flex items-center justify-center gap-2">
+                            <span>📦 Scarica Album</span>
+                        </button>
+                        <button onclick="openSlideshowModal()"
+                            class="w-full sm:w-auto px-4 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-extrabold text-xs shadow-lg transition flex items-center justify-center gap-2">
+                            <span>🎬 Slideshow</span>
+                        </button>
+                    </div>
                 </div>
 
-                <div id="polaroid-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 pt-1"></div>
+                <!-- Griglia Polaroid -->
+                <div id="polaroid-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
 
-                <p id="empty-gallery-msg" class="hidden text-center text-slate-500 py-10 text-sm">
-                    Il rullino è sviluppato, ma nessuno ha ancora scattato foto!
+                <!-- Messaggio galleria vuota -->
+                <p id="empty-gallery-msg" class="hidden text-center text-slate-400 py-10 text-sm">
+                    Nessuna foto sviluppata ancora! Scattate la prima 📸
                 </p>
             </div>
         </section>
 
         <!-- ===================================================================
-             SCHEDA 4: ADMIN SEGRETO (5 TAP SUL TITOLO O ?admin=1)
+             SCHEDA 5: ADMIN (INDIPENDENTE, VISIBILE SOLO DOPO IL LOGIN)
              =================================================================== -->
-        <section id="view-admin" class="hidden fade-in max-w-xl mx-auto space-y-4">
-            <div id="admin-dashboard" class="hidden space-y-4">
+        <section id="view-admin" class="hidden fade-in max-w-2xl mx-auto space-y-5">
+            <div id="admin-dashboard" class="hidden space-y-5">
+                <!-- Intestazione Admin -->
+                <div class="glass-card rounded-3xl p-5 flex items-center justify-between gap-3 shadow-xl border border-amber-400/30">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-amber-400 flex items-center gap-2">
+                            <span>🛡️ Pannello Organizzatore</span>
+                        </h2>
+                        <p class="text-xs text-slate-300 mt-0.5">Gestisci sviluppo Camera Oscura, timer automatico e moderazione foto.</p>
+                    </div>
+                    <button onclick="logoutAdmin()"
+                        class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-rose-500/25 border border-white/15 text-slate-200 hover:text-rose-300 text-xs font-bold transition whitespace-nowrap">
+                        Esci
+                    </button>
+                </div>
+
+                <!-- Controllo Camera Oscura & Timer -->
                 <div class="glass-card rounded-3xl p-5 space-y-4 shadow-xl">
-                    <div class="flex items-center justify-between">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
-                            <h2 class="text-base font-extrabold text-white">🛡️ Pannello Organizzatore</h2>
-                            <p class="text-xs text-slate-400">Controlla la Camera Oscura e modera le foto</p>
+                            <h3 class="text-sm font-extrabold text-white">Stato Camera Oscura</h3>
+                            <p class="text-xs text-slate-400">Apri o chiudi manualmente la bacheca Polaroid per tutti gli utenti.</p>
                         </div>
-                        <button onclick="logoutAdmin()" class="text-xs text-slate-400 hover:text-white underline">Esci</button>
+                        <button id="toggle-darkroom-btn" onclick="toggleDarkroomUnlock()"
+                            class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-extrabold text-xs shadow-lg transition whitespace-nowrap">
+                            ✨ Sviluppa Rullino Ora
+                        </button>
                     </div>
 
-                    <button onclick="toggleDarkroomUnlock()" id="toggle-darkroom-btn"
-                        class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg transition">
-                        ✨ Sviluppa Rullino (Sblocca Foto Ora)
-                    </button>
-
-                    <div class="pt-3 border-t border-white/10">
-                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Timer sblocco automatico:</label>
+                    <div class="pt-3 border-t border-white/10 space-y-2">
+                        <label for="auto-unlock-datetime" class="block text-xs font-bold text-slate-300">
+                            ⏰ Timer Sviluppo Automatico
+                        </label>
                         <div class="flex flex-col sm:flex-row gap-2">
                             <input type="datetime-local" id="auto-unlock-datetime"
-                                class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white text-xs">
-                            <button onclick="saveAutoUnlockTime()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
-                                Imposta
+                                class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white text-xs focus:outline-none focus:border-amber-400">
+                            <button onclick="saveAutoUnlockTime()"
+                                class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-bold transition whitespace-nowrap">
+                                Imposta Timer
                             </button>
                         </div>
                     </div>
@@ -539,9 +612,9 @@
                 </div>
 
                 <!-- Reset Totale -->
-                <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+                <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-3">
                     <span class="text-xs text-slate-400">Vuoi pulire tutto per una nuova serata?</span>
-                    <button onclick="askResetConfirmation()" class="text-xs text-rose-400 hover:text-rose-300 font-bold underline">
+                    <button onclick="askResetConfirmation()" class="text-xs text-rose-400 hover:text-rose-300 font-bold underline whitespace-nowrap">
                         🗑️ Resetta Foto
                     </button>
                 </div>
@@ -629,31 +702,68 @@
         </div>
     </div>
 
-    <!-- MODALE SLIDESHOW -->
-    <div id="slideshow-modal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col items-center justify-between p-4 sm:p-8">
+    <!-- MODALE SLIDESHOW (FASE 2: MUSICA ANNI '90 & INIZIA LO SPETTACOLO) -->
+    <div id="slideshow-modal" class="hidden fixed inset-0 z-50 bg-[#0d0b0a]/98 backdrop-blur-xl flex flex-col items-center justify-between p-4 sm:p-6">
         <div class="w-full max-w-2xl flex items-center justify-between text-white">
-            <span class="text-xs font-bold uppercase tracking-widest text-amber-300">Sdrogo's Cam '90 • Slideshow</span>
-            <button onclick="closeSlideshowModal()" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">✕ Chiudi</button>
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                <span class="text-xs font-extrabold uppercase tracking-widest text-[#ffd200]">Sdrogo's Cam • Proiezione</span>
+            </div>
+            <button onclick="closeSlideshowModal()" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-rose-500/30 border border-white/15 text-xs font-bold transition">✕ Esci</button>
         </div>
-        <div class="w-full max-w-2xl h-1 bg-white/15 rounded-full overflow-hidden my-3">
-            <div id="slideshow-progress" class="h-full bg-amber-400 transition-all duration-300" style="width: 0%"></div>
+
+        <!-- Overlay iniziale con pulsante evidente «INIZIA LO SPETTACOLO» (sblocca audio iOS Safari) -->
+        <div id="slideshow-intro-overlay" class="flex-1 flex flex-col items-center justify-center text-center max-w-md w-full py-6 space-y-5 fade-in">
+            <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-[#ffd200] to-[#ff5a1f] flex items-center justify-center text-5xl shadow-2xl shadow-amber-500/30 border-2 border-white/20">
+                🎬
+            </div>
+            <div>
+                <h3 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Proiezione Polaroid '90</h3>
+                <p class="text-xs sm:text-sm text-stone-300 mt-2 leading-relaxed">
+                    Mettetevi comodi: partono le foto sviluppate con effetto <strong>Ken Burns</strong> e la colonna sonora nostalgica originale.
+                </p>
+            </div>
+            <button onclick="startSlideshowShow()"
+                class="w-full max-w-xs py-4 px-6 rounded-2xl bg-gradient-to-r from-[#ffd200] to-[#ff5a1f] hover:from-amber-300 hover:to-orange-400 text-slate-950 font-extrabold text-sm sm:text-base tracking-wide shadow-2xl shadow-orange-500/30 transition active:scale-95">
+                ▶️ INIZIA LO SPETTACOLO
+            </button>
         </div>
-        <div class="flex-1 flex items-center justify-center w-full max-w-md overflow-hidden py-2">
-            <div class="polaroid-card w-full shadow-2xl">
-                <div class="overflow-hidden rounded-sm bg-black aspect-[4/3]">
-                    <img id="slideshow-img" src="" alt="Slide" class="w-full h-full object-cover animate-ken-burns">
-                </div>
-                <p id="slideshow-caption" class="font-handwriting text-3xl text-slate-800 text-center mt-3 leading-tight"></p>
-                <div class="flex items-center justify-between text-xs text-slate-500 mt-2">
-                    <span id="slideshow-author" class="font-bold"></span>
-                    <span id="slideshow-counter" class="font-mono"></span>
+
+        <!-- Area di riproduzione attiva -->
+        <div id="slideshow-stage" class="hidden w-full flex-1 flex flex-col items-center justify-between max-w-2xl">
+            <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden my-3">
+                <div id="slideshow-progress" class="h-full bg-gradient-to-r from-[#ffd200] to-[#ff5a1f] transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <div class="flex-1 flex items-center justify-center w-full max-w-md overflow-hidden py-2">
+                <div id="slideshow-polaroid-frame" class="polaroid-card w-full shadow-2xl">
+                    <div class="overflow-hidden rounded-sm bg-black aspect-[4/3]">
+                        <img id="slideshow-img" src="" alt="Slide" class="w-full h-full object-cover animate-ken-burns">
+                    </div>
+                    <p id="slideshow-caption" class="font-handwriting text-3xl text-slate-800 text-center mt-3 leading-tight min-h-[2.2rem]"></p>
+                    <div class="flex items-center justify-between text-xs text-slate-500 mt-2 pt-2 border-t border-slate-200">
+                        <span id="slideshow-author" class="font-bold"></span>
+                        <span id="slideshow-counter" class="font-led text-sm"></span>
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="w-full max-w-md flex items-center justify-center gap-3 pb-2">
-            <button onclick="prevSlide()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold">◀ Precedente</button>
-            <button id="slideshow-play-btn" onclick="toggleSlideshowPlay()" class="px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold">⏸️ Pausa</button>
-            <button onclick="nextSlide()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold">Successiva ▶</button>
+
+            <!-- Controlli Slideshow + Volume Musica Separato -->
+            <div class="w-full max-w-md space-y-3 pt-2 pb-1">
+                <div class="flex items-center justify-center gap-2.5">
+                    <button onclick="prevSlide()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition active:scale-95">◀ Prec.</button>
+                    <button id="slideshow-play-btn" onclick="toggleSlideshowPlay()" class="px-5 py-2.5 rounded-xl bg-[#ffd200] text-slate-950 text-xs font-extrabold shadow-lg transition active:scale-95">⏸️ Pausa</button>
+                    <button onclick="nextSlide()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition active:scale-95">Succ. ▶</button>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-xs">
+                    <button id="music-mute-btn" onclick="toggleMusicMute()" class="text-amber-300 font-bold whitespace-nowrap hover:text-amber-200 transition">
+                        🎵 Musica
+                    </button>
+                    <input type="range" id="music-volume-slider" min="0" max="100" value="55" oninput="updateMusicVolume(this.value)" class="flex-1 accent-amber-400">
+                    <span id="music-volume-label" class="font-led text-[#ffd200] w-9 text-right">55%</span>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -795,6 +905,19 @@
         let pendingRetroDataUrl = null;
         let audioCtx = null;
 
+        // Stato effetti sonori (salvato in localStorage)
+        let sfxEnabled = localStorage.getItem('sdrogo_sfx_enabled') !== 'false';
+        let sfxVolume = parseFloat(localStorage.getItem('sdrogo_sfx_volume') || '0.75');
+        if (isNaN(sfxVolume) || sfxVolume < 0 || sfxVolume > 1) sfxVolume = 0.75;
+
+        // Stato musica slideshow (separato dagli effetti sonori!)
+        let musicMuted = false;
+        let musicVolume = parseFloat(localStorage.getItem('sdrogo_music_volume') || '0.55');
+        if (isNaN(musicVolume) || musicVolume < 0 || musicVolume > 1) musicVolume = 0.55;
+        let musicMasterGain = null;
+        let musicLoopTimer = null;
+        let musicStep = 0;
+
         let slideshowIndex = 0;
         let slideshowTimer = null;
         let isSlideshowPlaying = true;
@@ -810,6 +933,9 @@
                 userId = 'u_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6);
                 localStorage.setItem('sdrogo_cam_uid', userId);
             }
+
+            syncAudioControlsUI();
+            syncMusicControlsUI();
 
             const urlParams = new URLSearchParams(window.location.search);
             if (urlParams.get('admin') === '1' && !isAdminLogged) {
@@ -1008,42 +1134,218 @@
         };
 
         // =========================================================================
-        // 6. FOTOCAMERA ANNI '90, AUDIO & FLASH
+        // 6. FOTOCAMERA ANNI '90, MOTORE AUDIO ANALOGICO & FLASH
         // =========================================================================
         function getRemainingShots() {
             const used = photosList.filter(p => p.authorId === userId).length;
             return Math.max(0, MAX_SHOTS_PER_USER - used);
         }
 
+        function ensureRawAudioCtx() {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            if (!audioCtx) audioCtx = new AC();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        function getAudioCtx() {
+            if (!sfxEnabled || sfxVolume <= 0) return null;
+            return ensureRawAudioCtx();
+        }
+
+        function syncAudioControlsUI() {
+            const btn = document.getElementById('header-audio-btn');
+            const toggle = document.getElementById('sfx-enabled-toggle');
+            const slider = document.getElementById('sfx-volume-slider');
+            const label = document.getElementById('sfx-volume-label');
+            if (btn) btn.textContent = (sfxEnabled && sfxVolume > 0) ? '🔊' : '🔇';
+            if (toggle) toggle.checked = sfxEnabled;
+            if (slider) slider.value = Math.round(sfxVolume * 100);
+            if (label) label.textContent = `${Math.round(sfxVolume * 100)}%`;
+        }
+
+        window.toggleAudioPanel = function() {
+            const panel = document.getElementById('audio-settings-panel');
+            if (panel) panel.classList.toggle('hidden');
+        };
+
+        window.updateSfxEnabled = function(enabled) {
+            sfxEnabled = !!enabled;
+            localStorage.setItem('sdrogo_sfx_enabled', String(sfxEnabled));
+            syncAudioControlsUI();
+        };
+
+        window.updateSfxVolume = function(val) {
+            sfxVolume = Math.max(0, Math.min(1, parseInt(val, 10) / 100));
+            localStorage.setItem('sdrogo_sfx_volume', String(sfxVolume));
+            syncAudioControlsUI();
+        };
+
+        window.testShutterSfx = function() {
+            playPolaroidShutterSound();
+        };
+
+        // Scatto meccanico + Flash + Avanzamento pellicola
         function playPolaroidShutterSound() {
             try {
-                const AC = window.AudioContext || window.webkitAudioContext;
-                if (!AC) return;
-                if (!audioCtx) audioCtx = new AC();
-                if (audioCtx.state === 'suspended') audioCtx.resume();
-                const now = audioCtx.currentTime;
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                const vol = sfxVolume;
 
-                const bufSize = audioCtx.sampleRate * 0.08;
-                const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+                // 1. Click meccanico dell'otturatore
+                const bufSize = Math.floor(ctx.sampleRate * 0.08);
+                const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
                 const out = buf.getChannelData(0);
-                for (let i = 0; i < bufSize; i++) out[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.015));
-                const noise = audioCtx.createBufferSource();
+                for (let i = 0; i < bufSize; i++) out[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.015));
+                const noise = ctx.createBufferSource();
                 noise.buffer = buf;
 
-                const filter = audioCtx.createBiquadFilter();
+                const filter = ctx.createBiquadFilter();
                 filter.type = 'bandpass';
-                filter.frequency.setValueAtTime(1400, now);
+                filter.frequency.setValueAtTime(1450, now);
 
-                const gain = audioCtx.createGain();
-                gain.gain.setValueAtTime(0.6, now);
+                const gain = ctx.createGain();
+                gain.gain.setValueAtTime(0.65 * vol, now);
                 gain.gain.exponentialRampToValueAtTime(0.01, now + 0.07);
 
                 noise.connect(filter);
                 filter.connect(gain);
-                gain.connect(audioCtx.destination);
+                gain.connect(ctx.destination);
                 noise.start(now);
+
+                // 2. Piccolo fischio acuto del flash / condensatore
+                const flashOsc = ctx.createOscillator();
+                const flashGain = ctx.createGain();
+                flashOsc.type = 'sine';
+                flashOsc.frequency.setValueAtTime(2200, now + 0.04);
+                flashOsc.frequency.exponentialRampToValueAtTime(4800, now + 0.28);
+                flashGain.gain.setValueAtTime(0.001, now + 0.04);
+                flashGain.gain.linearRampToValueAtTime(0.045 * vol, now + 0.09);
+                flashGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.30);
+                flashOsc.connect(flashGain);
+                flashGain.connect(ctx.destination);
+                flashOsc.start(now + 0.04);
+                flashOsc.stop(now + 0.32);
+
+                // 3. Avanzamento pellicola (rotellina / motorino vintage)
+                const advOsc = ctx.createOscillator();
+                const advGain = ctx.createGain();
+                advOsc.type = 'sawtooth';
+                advOsc.frequency.setValueAtTime(110, now + 0.14);
+                advOsc.frequency.linearRampToValueAtTime(165, now + 0.24);
+                advOsc.frequency.linearRampToValueAtTime(95, now + 0.34);
+                const advFilter = ctx.createBiquadFilter();
+                advFilter.type = 'lowpass';
+                advFilter.frequency.setValueAtTime(420, now + 0.14);
+                advGain.gain.setValueAtTime(0.001, now + 0.14);
+                advGain.gain.linearRampToValueAtTime(0.11 * vol, now + 0.16);
+                advGain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+                advOsc.connect(advFilter);
+                advFilter.connect(advGain);
+                advGain.connect(ctx.destination);
+                advOsc.start(now + 0.14);
+                advOsc.stop(now + 0.37);
             } catch (e) {}
         }
+
+        // Bip vintage sfida completata
+        function playChallengeCompleteSfx() {
+            try {
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                const notes = [523.25, 659.25, 783.99];
+                notes.forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + i * 0.08);
+                    g.gain.setValueAtTime(0.18 * sfxVolume, now + i * 0.08);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.16);
+                    osc.connect(g);
+                    g.connect(ctx.destination);
+                    osc.start(now + i * 0.08);
+                    osc.stop(now + i * 0.08 + 0.17);
+                });
+            } catch (e) {}
+        }
+
+        // Suono fine rullino 20/20
+        function playRollFinishedSfx() {
+            try {
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const g = ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(280, now);
+                osc.frequency.exponentialRampToValueAtTime(75, now + 0.55);
+                const lp = ctx.createBiquadFilter();
+                lp.type = 'lowpass';
+                lp.frequency.setValueAtTime(800, now);
+                g.gain.setValueAtTime(0.18 * sfxVolume, now);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+                osc.connect(lp);
+                lp.connect(g);
+                g.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.6);
+            } catch (e) {}
+        }
+
+        // Suono apertura camera oscura / sviluppo
+        function playDarkroomUnlockSfx() {
+            try {
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                const chord = [261.63, 329.63, 392.00, 523.25];
+                chord.forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + i * 0.11);
+                    g.gain.setValueAtTime(0.001, now + i * 0.11);
+                    g.gain.linearRampToValueAtTime(0.16 * sfxVolume, now + i * 0.11 + 0.04);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.7);
+                    osc.connect(g);
+                    g.connect(ctx.destination);
+                    osc.start(now + i * 0.11);
+                    osc.stop(now + i * 0.11 + 0.72);
+                });
+            } catch (e) {}
+        }
+
+        // Fanfara breve proclamazione vincitore
+        window.playWinnerFanfareSfx = function() {
+            try {
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                const melody = [
+                    { f: 523.25, t: 0, d: 0.12 },
+                    { f: 523.25, t: 0.14, d: 0.12 },
+                    { f: 523.25, t: 0.28, d: 0.12 },
+                    { f: 659.25, t: 0.42, d: 0.35 },
+                    { f: 783.99, t: 0.78, d: 0.45 }
+                ];
+                melody.forEach(n => {
+                    const osc = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(n.f, now + n.t);
+                    g.gain.setValueAtTime(0.19 * sfxVolume, now + n.t);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+                    osc.connect(g);
+                    g.connect(ctx.destination);
+                    osc.start(now + n.t);
+                    osc.stop(now + n.t + n.d + 0.02);
+                });
+            } catch (e) {}
+        };
 
         function triggerCameraFlash() {
             const flash = document.getElementById('camera-flash-overlay');
@@ -1167,12 +1469,12 @@
 
             pendingRetroDataUrl = canvas.toDataURL('image/jpeg', 0.72);
             document.getElementById('retro-preview-img').src = pendingRetroDataUrl;
-            document.getElementById('polaroid-caption-input').value = '';
-
-            // Popola select sfide nell'anteprima
+            // Popola select sfide nell'anteprima (escludendo quelle già completate dall'utente!)
             const sel = document.getElementById('preview-challenge-select');
-            sel.innerHTML = '<option value="">Nessuna sfida (scatto libero)</option>';
+            sel.innerHTML = '<option value="">Nessuna sfida (scatto libero • +5 PT)</option>';
+            const myCompleted = new Set(photosList.filter(p => p.authorId === userId && p.challengeId).map(p => p.challengeId));
             getAllChallenges().forEach(c => {
+                if (myCompleted.has(c.id)) return;
                 const opt = document.createElement('option');
                 opt.value = c.id;
                 opt.textContent = `[+${c.points || 20} PT] 🎯 ${c.text}`;
@@ -1193,6 +1495,7 @@
         window.commitPolaroidToRoll = async function() {
             if (!userName || !pendingRetroDataUrl) return;
             if (getRemainingShots() <= 0) {
+                playRollFinishedSfx();
                 showToast("Hai finito i tuoi 20 scatti!", "error");
                 return;
             }
@@ -1221,8 +1524,14 @@
                 discardPreviewPhoto();
                 if (chId === activeChallengeId) activeChallengeId = null;
                 renderUI();
+                const rem = getRemainingShots();
+                if (rem <= 0) {
+                    playRollFinishedSfx();
+                } else if (chObj) {
+                    playChallengeCompleteSfx();
+                }
                 const gained = chObj ? (chObj.points || 20) : 5;
-                showToast(`📸 Salvata! +${gained} PT! Scatti rimasti: ${getRemainingShots()}/${MAX_SHOTS_PER_USER}`, "success");
+                showToast(`📸 Salvata! +${gained} PT! Scatti rimasti: ${rem}/${MAX_SHOTS_PER_USER}`, "success");
             } catch (e) {
                 showToast("Errore nel salvataggio della foto.", "error");
             } finally {
@@ -1232,7 +1541,7 @@
         };
 
         // =========================================================================
-        // 7. REAZIONI, DOWNLOAD & SLIDESHOW
+        // 7. REAZIONI, DOWNLOAD & SLIDESHOW CON MUSICA ORIGINALE ANNI '90
         // =========================================================================
         window.togglePhotoReaction = async function(photoId, key) {
             const photo = photosList.find(p => p.id === photoId);
@@ -1262,7 +1571,7 @@
                 ctx.fillStyle = "#1e293b";
                 ctx.font = "bold 46px 'Caveat', cursive, sans-serif";
                 ctx.textAlign = "center";
-                ctx.fillText(photo.caption || "Sdrogo's Cam '90", 340, 610);
+                ctx.fillText(photo.caption || "Sdrogo's Cam", 340, 610);
                 ctx.fillStyle = "#64748b";
                 ctx.font = "20px 'Inter', sans-serif";
                 ctx.fillText(`Scattata da ${photo.authorName}`, 340, 755);
@@ -1274,72 +1583,298 @@
             img.src = photo.dataUrl;
         };
 
-        window.openSlideshowModal = function() {
-            if (!photosList.length) return;
-            slideshowIndex = 0; isSlideshowPlaying = true;
-            document.getElementById('slideshow-modal').classList.remove('hidden');
-            renderCurrentSlide();
-            slideshowTimer = setInterval(() => nextSlide(), 4500);
+        window.downloadAllAlbumZip = async function() {
+            if (!photosList.length) {
+                showToast("Nessuna foto da scaricare!", "info");
+                return;
+            }
+            if (typeof JSZip === 'undefined') {
+                showToast("Libreria ZIP non ancora caricata, riprova tra un secondo.", "error");
+                return;
+            }
+            const btn = document.getElementById('download-album-btn');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = "⏳ Creazione ZIP...";
+            }
+            try {
+                const zip = new JSZip();
+                const folder = zip.folder("Sdrogos_Cam_Album");
+                for (let i = 0; i < photosList.length; i++) {
+                    const p = photosList[i];
+                    const base64Data = (p.dataUrl || '').split(',')[1];
+                    if (base64Data) {
+                        const safeName = (p.authorName || 'anonimo').replace(/[^a-zA-Z0-9_-]/g, '_');
+                        folder.file(`${String(i + 1).padStart(2, '0')}_${safeName}.jpg`, base64Data, { base64: true });
+                    }
+                }
+                const blob = await zip.generateAsync({ type: "blob" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = "Sdrogos_Cam_Album.zip";
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 5000);
+                showToast(`📦 Album scaricato (${photosList.length} foto)!`, "success");
+            } catch (e) {
+                showToast("Errore nella creazione dello ZIP.", "error");
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = "<span>📦 Scarica Album</span>";
+                }
+            }
         };
-        window.closeSlideshowModal = function() {
-            clearInterval(slideshowTimer);
-            document.getElementById('slideshow-modal').classList.add('hidden');
-        };
-        window.toggleSlideshowPlay = function() {
-            isSlideshowPlaying = !isSlideshowPlaying;
-            document.getElementById('slideshow-play-btn').textContent = isSlideshowPlaying ? "⏸️ Pausa" : "▶️ Play";
-            clearInterval(slideshowTimer);
-            if (isSlideshowPlaying) slideshowTimer = setInterval(() => nextSlide(), 4500);
-        };
-        window.nextSlide = function() {
-            slideshowIndex = (slideshowIndex + 1) % photosList.length;
-            renderCurrentSlide();
-        };
-        window.prevSlide = function() {
-            slideshowIndex = (slideshowIndex - 1 + photosList.length) % photosList.length;
-            renderCurrentSlide();
-        };
-        function renderCurrentSlide() {
-            const p = photosList[slideshowIndex];
-            if (!p) return;
-            document.getElementById('slideshow-img').src = p.dataUrl;
-            document.getElementById('slideshow-caption').textContent = p.caption || (p.challengeText ? `🎯 ${p.challengeText}` : "Capodanno '90 ✨");
-            document.getElementById('slideshow-author').textContent = `📸 ${p.authorName}`;
-            document.getElementById('slideshow-counter').textContent = `${slideshowIndex + 1} / ${photosList.length}`;
-            document.getElementById('slideshow-progress').style.width = `${((slideshowIndex + 1) / photosList.length) * 100}%`;
+
+        // --- Musica originale nostalgica Anni '90 (Web Audio API, 0 copyright) ---
+        const NOSTALGIA_CHORDS = [
+            { bass: 130.81, notes: [261.63, 329.63, 392.00, 493.88] }, // Cmaj7
+            { bass: 110.00, notes: [220.00, 261.63, 329.63, 392.00] }, // Am7
+            { bass: 174.61, notes: [261.63, 349.23, 440.00, 523.25] }, // Fmaj7
+            { bass: 196.00, notes: [246.94, 293.66, 392.00, 493.88] }  // G6
+        ];
+
+        function syncMusicControlsUI() {
+            const btn = document.getElementById('music-mute-btn');
+            const slider = document.getElementById('music-volume-slider');
+            const label = document.getElementById('music-volume-label');
+            const pct = Math.round(musicVolume * 100);
+            if (btn) btn.textContent = (musicMuted || pct === 0) ? '🔇 Muto' : '🎵 Musica';
+            if (slider) slider.value = pct;
+            if (label) label.textContent = `${pct}%`;
+            if (musicMasterGain && audioCtx) {
+                musicMasterGain.gain.setTargetAtTime(musicMuted ? 0 : musicVolume * 0.28, audioCtx.currentTime, 0.05);
+            }
         }
 
+        function playNostalgicStep() {
+            const ctx = ensureRawAudioCtx();
+            if (!ctx || !musicMasterGain) return;
+            const now = ctx.currentTime;
+            const chordIdx = Math.floor(musicStep / 4) % NOSTALGIA_CHORDS.length;
+            const beatInBar = musicStep % 4;
+            const ch = NOSTALGIA_CHORDS[chordIdx];
+
+            // Basso caldo all'inizio di ogni battuta
+            if (beatInBar === 0) {
+                const bassOsc = ctx.createOscillator();
+                const bassGain = ctx.createGain();
+                bassOsc.type = 'sine';
+                bassOsc.frequency.setValueAtTime(ch.bass, now);
+                bassGain.gain.setValueAtTime(0.001, now);
+                bassGain.gain.linearRampToValueAtTime(0.55, now + 0.06);
+                bassGain.gain.exponentialRampToValueAtTime(0.001, now + 1.85);
+                bassOsc.connect(bassGain);
+                bassGain.connect(musicMasterGain);
+                bassOsc.start(now);
+                bassOsc.stop(now + 1.9);
+
+                // Pad caldo vintage
+                ch.notes.slice(0, 3).forEach(freq => {
+                    const padOsc = ctx.createOscillator();
+                    const padGain = ctx.createGain();
+                    const lp = ctx.createBiquadFilter();
+                    lp.type = 'lowpass';
+                    lp.frequency.setValueAtTime(950, now);
+                    padOsc.type = 'triangle';
+                    padOsc.frequency.setValueAtTime(freq, now);
+                    padGain.gain.setValueAtTime(0.001, now);
+                    padGain.gain.linearRampToValueAtTime(0.16, now + 0.25);
+                    padGain.gain.exponentialRampToValueAtTime(0.001, now + 2.0);
+                    padOsc.connect(lp);
+                    lp.connect(padGain);
+                    padGain.connect(musicMasterGain);
+                    padOsc.start(now);
+                    padOsc.stop(now + 2.05);
+                });
+            }
+
+            // Arpeggio dolce e allegro tipo piano elettrico anni '90
+            const arpFreq = ch.notes[beatInBar % ch.notes.length] * (beatInBar === 3 ? 2 : 1);
+            const arpOsc = ctx.createOscillator();
+            const arpGain = ctx.createGain();
+            arpOsc.type = 'triangle';
+            arpOsc.frequency.setValueAtTime(arpFreq, now);
+            arpGain.gain.setValueAtTime(0.001, now);
+            arpGain.gain.linearRampToValueAtTime(0.28, now + 0.02);
+            arpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+            arpOsc.connect(arpGain);
+            arpGain.connect(musicMasterGain);
+            arpOsc.start(now);
+            arpOsc.stop(now + 0.6);
+
+            musicStep++;
+        }
+
+        function startSlideshowMusic() {
+            stopSlideshowMusic();
+            const ctx = ensureRawAudioCtx();
+            if (!ctx) return;
+            musicMasterGain = ctx.createGain();
+            musicMasterGain.gain.setValueAtTime(musicMuted ? 0 : musicVolume * 0.28, ctx.currentTime);
+            musicMasterGain.connect(ctx.destination);
+            musicStep = 0;
+            playNostalgicStep();
+            musicLoopTimer = setInterval(playNostalgicStep, 520);
+        }
+
+        function stopSlideshowMusic() {
+            if (musicLoopTimer) {
+                clearInterval(musicLoopTimer);
+                musicLoopTimer = null;
+            }
+            if (musicMasterGain && audioCtx) {
+                try {
+                    musicMasterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.04);
+                } catch (e) {}
+                musicMasterGain = null;
+            }
+        }
+
+        window.updateMusicVolume = function(val) {
+            musicVolume = Math.max(0, Math.min(1, parseInt(val, 10) / 100));
+            if (musicVolume > 0 && musicMuted) musicMuted = false;
+            localStorage.setItem('sdrogo_music_volume', String(musicVolume));
+            syncMusicControlsUI();
+        };
+
+        window.toggleMusicMute = function() {
+            musicMuted = !musicMuted;
+            syncMusicControlsUI();
+        };
+
+        // --- Slideshow ---
+        function updateSlideshowView() {
+            if (!photosList.length) return;
+            slideshowIndex = ((slideshowIndex % photosList.length) + photosList.length) % photosList.length;
+            const ph = photosList[slideshowIndex];
+            const frame = document.getElementById('slideshow-polaroid-frame');
+            const imgEl = document.getElementById('slideshow-img');
+            if (frame) {
+                frame.classList.remove('slide-transition-in');
+                void frame.offsetWidth;
+                frame.classList.add('slide-transition-in');
+            }
+            imgEl.src = ph.dataUrl;
+            document.getElementById('slideshow-caption').textContent = ph.caption || '';
+            document.getElementById('slideshow-author').textContent = `📸 ${ph.authorName || 'Anonimo'}`;
+            document.getElementById('slideshow-counter').textContent = `${slideshowIndex + 1} / ${photosList.length}`;
+            const pct = ((slideshowIndex + 1) / photosList.length) * 100;
+            document.getElementById('slideshow-progress').style.width = `${pct}%`;
+        }
+
+        function startSlideshowTimer() {
+            stopSlideshowTimer();
+            isSlideshowPlaying = true;
+            const playBtn = document.getElementById('slideshow-play-btn');
+            if (playBtn) playBtn.textContent = '⏸️ Pausa';
+            slideshowTimer = setInterval(() => {
+                slideshowIndex++;
+                updateSlideshowView();
+            }, 4200);
+        }
+
+        function stopSlideshowTimer() {
+            if (slideshowTimer) {
+                clearInterval(slideshowTimer);
+                slideshowTimer = null;
+            }
+        }
+
+        window.openSlideshowModal = function() {
+            if (!photosList.length) {
+                showToast("Nessuna foto da mostrare nello slideshow!", "info");
+                return;
+            }
+            slideshowIndex = 0;
+            document.getElementById('slideshow-intro-overlay').classList.remove('hidden');
+            document.getElementById('slideshow-stage').classList.add('hidden');
+            document.getElementById('slideshow-modal').classList.remove('hidden');
+            syncMusicControlsUI();
+        };
+
+        window.startSlideshowShow = function() {
+            document.getElementById('slideshow-intro-overlay').classList.add('hidden');
+            document.getElementById('slideshow-stage').classList.remove('hidden');
+            updateSlideshowView();
+            startSlideshowTimer();
+            startSlideshowMusic();
+        };
+
+        window.closeSlideshowModal = function() {
+            stopSlideshowTimer();
+            stopSlideshowMusic();
+            document.getElementById('slideshow-modal').classList.add('hidden');
+        };
+
+        window.nextSlide = function() {
+            slideshowIndex++;
+            updateSlideshowView();
+            if (isSlideshowPlaying) startSlideshowTimer();
+        };
+
+        window.prevSlide = function() {
+            slideshowIndex--;
+            updateSlideshowView();
+            if (isSlideshowPlaying) startSlideshowTimer();
+        };
+
+        window.toggleSlideshowPlay = function() {
+            const playBtn = document.getElementById('slideshow-play-btn');
+            if (isSlideshowPlaying) {
+                isSlideshowPlaying = false;
+                stopSlideshowTimer();
+                if (playBtn) playBtn.textContent = '▶️ Riprendi';
+            } else {
+                startSlideshowTimer();
+            }
+        };
+
         // =========================================================================
-        // 8. ADMIN SEGRETO
+        // 8. ADMIN & ACCESSO SEGRETO
         // =========================================================================
         window.handleSecretTitleTap = function() {
-            if (isAdminLogged) { switchTab('admin'); return; }
             secretTapCount++;
             clearTimeout(secretTapTimer);
-            secretTapTimer = setTimeout(() => secretTapCount = 0, 1800);
-            if (secretTapCount >= 5) { secretTapCount = 0; openSecretAdminModal(); }
+            if (secretTapCount >= 5) {
+                secretTapCount = 0;
+                if (isAdminLogged) {
+                    switchTab('admin');
+                } else {
+                    openSecretAdminModal();
+                }
+                return;
+            }
+            secretTapTimer = setTimeout(() => {
+                secretTapCount = 0;
+            }, 1500);
         };
+
         window.openSecretAdminModal = function() {
+            document.getElementById('admin-pass-input').value = '';
             document.getElementById('secret-admin-modal').classList.remove('hidden');
-            setTimeout(() => document.getElementById('admin-pass-input').focus(), 100);
+            setTimeout(() => document.getElementById('admin-pass-input').focus(), 50);
         };
+
         window.closeSecretAdminModal = function() {
             document.getElementById('secret-admin-modal').classList.add('hidden');
-            document.getElementById('admin-pass-input').value = '';
         };
+
         window.handleAdminLogin = function(e) {
             e.preventDefault();
-            if (document.getElementById('admin-pass-input').value === ADMIN_PASSWORD) {
+            const val = document.getElementById('admin-pass-input').value;
+            if (val === ADMIN_PASSWORD) {
                 isAdminLogged = true;
                 sessionStorage.setItem('sdrogo_admin_logged', 'true');
                 closeSecretAdminModal();
                 renderUI();
                 switchTab('admin');
-                showToast("Area Admin sbloccata!", "success");
+                showToast("🛡️ Accesso organizzatore attivo!", "success");
             } else {
-                showToast("Codice errato.", "error");
+                showToast("Codice segreto errato.", "error");
             }
         };
+
         window.logoutAdmin = function() {
             isAdminLogged = false;
             sessionStorage.removeItem('sdrogo_admin_logged');
@@ -1349,7 +1884,10 @@
         window.toggleDarkroomUnlock = async function() {
             const next = !camState.isPhotosUnlocked;
             await saveCamState({ ...camState, isPhotosUnlocked: next, autoUnlockTimestamp: next ? null : camState.autoUnlockTimestamp });
-            if (next && typeof confetti === 'function') confetti({ particleCount: 80, spread: 70 });
+            if (next) {
+                playDarkroomUnlockSfx();
+                if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 70 });
+            }
             showToast(next ? "✨ Rullino sviluppato!" : "🏮 Camera Oscura chiusa.", "success");
         };
         window.saveAutoUnlockTime = async function() {
@@ -1361,6 +1899,7 @@
         function checkAutoUnlockTimer() {
             if (!camState.isPhotosUnlocked && camState.autoUnlockTimestamp && Date.now() >= camState.autoUnlockTimestamp) {
                 saveCamState({ ...camState, isPhotosUnlocked: true, autoUnlockTimestamp: null });
+                playDarkroomUnlockSfx();
             }
         }
         window.adminDeletePhoto = async function(id) {
@@ -1386,16 +1925,20 @@
             if (currentChallengeFilter === 'group') list = list.filter(c => !c.isCustom);
             if (currentChallengeFilter === 'custom') list = list.filter(c => c.isCustom);
 
+            const myCompleted = new Set(photosList.filter(p => p.authorId === userId && p.challengeId).map(p => p.challengeId));
+
             list.forEach(ch => {
                 const count = photosList.filter(p => p.challengeId === ch.id).length;
                 const isSelected = activeChallengeId === ch.id;
+                const isDoneByMe = myCompleted.has(ch.id);
                 const pts = ch.points || 20;
                 const ptsColor = pts >= 40 ? 'bg-rose-500/25 text-rose-300 border-rose-400/30'
                                : pts >= 25 ? 'bg-amber-500/25 text-amber-300 border-amber-400/30'
                                : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30';
                 const card = document.createElement('div');
                 card.className = `glass-card rounded-2xl p-4 flex flex-col justify-between gap-3 transition ${
-                    isSelected ? 'border-amber-400/80 bg-amber-500/10' : 'hover:border-white/20'
+                    isDoneByMe ? 'border-emerald-500/40 bg-emerald-950/20 opacity-85'
+                    : isSelected ? 'border-amber-400/80 bg-amber-500/10' : 'hover:border-white/20'
                 }`;
                 card.innerHTML = `
                     <div>
@@ -1411,11 +1954,12 @@
                         <p class="text-sm font-bold text-white leading-snug">${escapeHTML(ch.text)}</p>
                     </div>
                     <div class="flex items-center gap-2 pt-1">
-                        <button onclick="selectChallengeToShoot('${ch.id}')"
-                            class="flex-1 py-2 rounded-xl text-xs font-extrabold transition active:scale-95 ${
-                                isSelected ? 'bg-amber-400 text-slate-950' : 'bg-white/10 hover:bg-amber-400 hover:text-slate-950 text-white'
+                        <button onclick="${isDoneByMe ? '' : `selectChallengeToShoot('${ch.id}')`}" ${isDoneByMe ? 'disabled' : ''}
+                            class="flex-1 py-2 rounded-xl text-xs font-extrabold transition ${
+                                isDoneByMe ? 'bg-emerald-500/20 text-emerald-300 cursor-not-allowed'
+                                : isSelected ? 'bg-amber-400 text-slate-950 active:scale-95' : 'bg-white/10 hover:bg-amber-400 hover:text-slate-950 text-white active:scale-95'
                             }">
-                            ${isSelected ? '✓ Selezionata' : '📸 Scatta questa'}
+                            ${isDoneByMe ? '✅ Già completata' : isSelected ? '✓ Selezionata' : '📸 Scatta questa'}
                         </button>
                         ${(ch.isCustom && (isAdminLogged || ch.author === userName)) ? `
                             <button onclick="deleteCustomChallenge('${ch.id}')" class="px-2.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-xs font-bold">✕</button>
@@ -1549,7 +2093,7 @@
             photosList.forEach(p => {
                 const key = p.authorId || p.authorName;
                 if (!scoresMap[key]) {
-                    scoresMap[key] = { name: p.authorName || 'Anonimo', points: 0, photos: 0, challenges: 0, reactions: 0 };
+                    scoresMap[key] = { name: p.authorName || 'Anonimo', points: 0, photos: 0, challenges: 0 };
                 }
                 scoresMap[key].name = p.authorName || scoresMap[key].name;
                 scoresMap[key].photos += 1;
@@ -1562,13 +2106,6 @@
                 } else {
                     scoresMap[key].points += 5;
                 }
-
-                const rxCount =
-                    (Array.isArray(p.reactions?.fire) ? p.reactions.fire.length : 0) +
-                    (Array.isArray(p.reactions?.laugh) ? p.reactions.laugh.length : 0) +
-                    (Array.isArray(p.reactions?.skull) ? p.reactions.skull.length : 0);
-                scoresMap[key].reactions += rxCount;
-                scoresMap[key].points += rxCount;
             });
 
             const sorted = Object.values(scoresMap).sort((a, b) => b.points - a.points || b.challenges - a.challenges);
@@ -1584,9 +2121,9 @@
 
             if (sorted.length > 0) {
                 const order = [
-                    { idx: 1, medal: '🥈', height: 'h-24', bg: 'from-slate-500/30 to-slate-700/30 border-slate-400/40' },
-                    { idx: 0, medal: '🥇', height: 'h-32', bg: 'from-amber-400/35 to-orange-500/30 border-amber-400/60' },
-                    { idx: 2, medal: '🥉', height: 'h-20', bg: 'from-orange-700/30 to-amber-900/30 border-orange-500/40' }
+                    { idx: 1, medal: '🥈', height: 'h-24', anim: 'podium-animate', bg: 'from-slate-500/30 to-slate-700/30 border-slate-400/40' },
+                    { idx: 0, medal: '🥇', height: 'h-32', anim: 'podium-first-glow', bg: 'from-amber-400/35 to-orange-500/30 border-amber-400/60' },
+                    { idx: 2, medal: '🥉', height: 'h-20', anim: 'podium-animate', bg: 'from-orange-700/30 to-amber-900/30 border-orange-500/40' }
                 ];
                 order.forEach(slot => {
                     const u = sorted[slot.idx];
@@ -1597,7 +2134,7 @@
                     podium.innerHTML += `
                         <div class="flex flex-col items-center">
                             <div class="text-xs font-extrabold text-white truncate max-w-[95px] mb-1">${escapeHTML(u.name)}</div>
-                            <div class="w-full ${slot.height} rounded-t-2xl bg-gradient-to-b ${slot.bg} border flex flex-col items-center justify-center shadow-lg">
+                            <div class="w-full ${slot.height} ${slot.anim} rounded-t-2xl bg-gradient-to-b ${slot.bg} border flex flex-col items-center justify-center shadow-lg">
                                 <span class="text-2xl">${slot.medal}</span>
                                 <span class="font-led text-lg text-[#ffd200] font-bold">${u.points}</span>
                                 <span class="text-[9px] uppercase text-slate-300 font-bold">PT</span>
@@ -1615,7 +2152,7 @@
                         <span class="w-6 text-center font-led text-sm font-bold ${i === 0 ? 'text-[#ffd200]' : 'text-slate-400'}">#${i + 1}</span>
                         <div class="min-w-0">
                             <div class="text-sm font-bold text-white truncate">${escapeHTML(u.name)}</div>
-                            <div class="text-[11px] text-slate-400">📸 ${u.photos} foto • 🎯 ${u.challenges} sfide • 🔥 ${u.reactions} reazioni</div>
+                            <div class="text-[11px] text-slate-400">📸 ${u.photos} foto • 🎯 ${u.challenges} sfide</div>
                         </div>
                     </div>
                     <div class="text-right shrink-0">
