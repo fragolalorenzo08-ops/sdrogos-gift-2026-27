@@ -20,66 +20,66 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-    <!-- Confetti -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background:
-                radial-gradient(circle at 12% 10%, rgba(255, 210, 0, 0.14) 0%, transparent 40%),
-                radial-gradient(circle at 88% 18%, rgba(255, 90, 31, 0.16) 0%, transparent 42%),
-                linear-gradient(180deg, #141210 0%, #0d0b0a 55%, #090807 100%);
-            color: #f8fafc;
-            min-height: 100vh;
-            padding-bottom: 96px;
-            overscroll-behavior-y: contain;
-        }
-        /* Sottile texture grana analogica su tutto lo sfondo */
-        body::before {
-            content: "";
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
-            opacity: 0.04;
-            background-image: radial-gradient(#ffffff 0.75px, transparent 0.75px);
-            background-size: 18px 18px;
-        }
-        header, main, nav {
-            position: relative;
-            z-index: 1;
-        }
-        h1, h2, h3, .font-display {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-        .font-handwriting {
-            font-family: 'Caveat', cursive;
-        }
-        .font-led {
-            font-family: 'Share Tech Mono', monospace;
-        }
-        /* Card stile Kodak / pellicola */
-        .glass-card {
-            background: rgba(28, 24, 21, 0.86);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 210, 0, 0.16);
-            box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.85);
-        }
-        /* Bordo striscia pellicola Kodak per la plancia camera */
-        .kodak-shell {
-            background: linear-gradient(135deg, #27221d 0%, #171412 60%, #1f1a16 100%);
-            border: 2px solid #ffd200;
-            box-shadow: 0 14px 32px -12px rgba(255, 210, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-        }
-        /* Cornice Polaroid autentica */
+        /* Cornice Polaroid autentica e iconica anni '90 */
         .polaroid-card {
+            position: relative;
             background: linear-gradient(180deg, #fffdf9 0%, #f1ede4 100%);
-            padding: 12px 12px 18px 12px;
+            padding: 14px 12px 18px 12px;
             border-radius: 4px;
             box-shadow: 0 18px 36px -10px rgba(0, 0, 0, 0.9), 0 0 1px rgba(255, 255, 255, 0.65);
             color: #1c1917;
             transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+        }
+        /* Nastro adesivo (washi tape) in alto */
+        .polaroid-card::before {
+            content: "";
+            position: absolute;
+            top: -11px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-2deg);
+            width: 78px;
+            height: 22px;
+            background: rgba(255, 210, 0, 0.55);
+            border-left: 1px dashed rgba(0, 0, 0, 0.08);
+            border-right: 1px dashed rgba(0, 0, 0, 0.08);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+            pointer-events: none;
+            z-index: 2;
+        }
+        .polaroid-tape-orange::before {
+            background: rgba(255, 90, 31, 0.52);
+            transform: translateX(-50%) rotate(2.5deg);
+        }
+        .polaroid-tape-cyan::before {
+            background: rgba(34, 211, 238, 0.48);
+            transform: translateX(-50%) rotate(-3deg);
+        }
+        .polaroid-tape-pink::before {
+            background: rgba(244, 114, 182, 0.5);
+            transform: translateX(-50%) rotate(1.8deg);
+        }
+        /* Timbro/adesivo vintage nell'angolo in alto a destra */
+        .polaroid-stamp {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            padding: 2px 6px;
+            border-radius: 3px;
+            border: 1.5px solid #ff5a1f;
+            color: #ff5a1f;
+            background: rgba(255, 253, 249, 0.9);
+            transform: rotate(6deg);
+            pointer-events: none;
+            z-index: 2;
+        }
+        .polaroid-stamp-yellow {
+            border-color: #b45309;
+            color: #b45309;
+            background: rgba(254, 243, 199, 0.92);
         }
         .polaroid-card:hover {
             transform: translateY(-4px) rotate(0deg) !important;
@@ -376,7 +376,8 @@
                                 ✨ Anteprima Pellicola Anni '90
                             </span>
                             <div class="polaroid-card max-w-xs mx-auto transform -rotate-1">
-                                <img id="retro-preview-img" src="" alt="Anteprima Polaroid" class="w-full aspect-[4/3] object-cover bg-zinc-900 rounded-sm">
+                                <span class="polaroid-stamp">FLASH '90</span>
+                                <img id="retro-preview-img" src="" alt="Anteprima Polaroid" class="w-full aspect-[4/3] object-cover bg-zinc-900 rounded-sm shadow-inner">
                                 <input type="text" id="polaroid-caption-input" maxlength="38" placeholder="Scrivi una dedica a pennarello..."
                                     class="w-full mt-3 bg-transparent border-b border-slate-300 text-slate-800 placeholder-slate-400 font-handwriting text-2xl text-center focus:outline-none focus:border-amber-500">
                             </div>
@@ -607,6 +608,18 @@
                     <div id="admin-photos-list" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-60 overflow-y-auto pr-1"></div>
                 </div>
 
+                <!-- Gestione Utenti (solo Admin) -->
+                <div class="glass-card rounded-3xl p-5 space-y-3 shadow-xl">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-sm font-extrabold text-white">👥 Gestione Utenti (<span id="admin-users-count">0</span>)</h3>
+                        <span class="text-[10px] text-slate-400">Elimina un utente e tutte le sue foto</span>
+                    </div>
+                    <div id="admin-users-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+                    <p id="admin-users-empty" class="hidden text-center text-slate-500 py-4 text-xs">
+                        Nessun utente attivo al momento.
+                    </p>
+                </div>
+
                 <!-- Reset Totale -->
                 <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-3">
                     <span class="text-xs text-slate-400">Vuoi pulire tutto per una nuova serata?</span>
@@ -732,8 +745,9 @@
             </div>
 
             <div class="flex-1 flex items-center justify-center w-full max-w-md overflow-hidden py-2">
-                <div id="slideshow-polaroid-frame" class="polaroid-card w-full shadow-2xl">
-                    <div class="overflow-hidden rounded-sm bg-black aspect-[4/3]">
+                <div id="slideshow-polaroid-frame" class="polaroid-card polaroid-tape-orange w-full shadow-2xl">
+                    <span class="polaroid-stamp polaroid-stamp-yellow">★ SDROGO '90</span>
+                    <div class="overflow-hidden rounded-sm bg-black aspect-[4/3] shadow-inner">
                         <img id="slideshow-img" src="" alt="Slide" class="w-full h-full object-cover animate-ken-burns">
                     </div>
                     <p id="slideshow-caption" class="font-handwriting text-3xl text-slate-800 text-center mt-3 leading-tight min-h-[2.2rem]"></p>
@@ -1902,6 +1916,17 @@
             await deletePhotoDoc(id);
             showToast("Foto eliminata.", "info");
         };
+        window.adminDeleteUser = async function(targetAuthorId, targetAuthorName) {
+            const toDelete = photosList.filter(p => (p.authorId || p.authorName) === targetAuthorId);
+            if (!toDelete.length) {
+                showToast("Nessuna foto da rimuovere per questo utente.", "info");
+                return;
+            }
+            for (const p of toDelete) {
+                await deletePhotoDoc(p.id);
+            }
+            showToast(`Utente "${targetAuthorName}" eliminato (${toDelete.length} foto rimosse).`, "info");
+        };
         window.askResetConfirmation = () => document.getElementById('reset-confirm-box').classList.remove('hidden');
         window.cancelResetConfirmation = () => document.getElementById('reset-confirm-box').classList.add('hidden');
         window.executeFullReset = async function() {
@@ -2024,15 +2049,25 @@
                 grid.innerHTML = '';
                 document.getElementById('empty-gallery-msg').classList.toggle('hidden', photosList.length > 0);
                 const rots = ['-rotate-1', 'rotate-1', '-rotate-2', 'rotate-2', 'rotate-0'];
+                const tapes = ['', 'polaroid-tape-orange', 'polaroid-tape-cyan', 'polaroid-tape-pink'];
+                const stamps = [
+                    { text: "★ '90", cls: "polaroid-stamp" },
+                    { text: "FLASH!", cls: "polaroid-stamp polaroid-stamp-yellow" },
+                    { text: "KODAK", cls: "polaroid-stamp" },
+                    { text: "2027", cls: "polaroid-stamp polaroid-stamp-yellow" }
+                ];
                 photosList.forEach((ph, i) => {
                     const f = Array.isArray(ph.reactions?.fire) ? ph.reactions.fire : [];
                     const l = Array.isArray(ph.reactions?.laugh) ? ph.reactions.laugh : [];
                     const s = Array.isArray(ph.reactions?.skull) ? ph.reactions.skull : [];
+                    const tapeClass = tapes[i % tapes.length];
+                    const st = stamps[i % stamps.length];
                     const card = document.createElement('div');
-                    card.className = `polaroid-card ${rots[i % rots.length]} flex flex-col justify-between`;
+                    card.className = `polaroid-card ${tapeClass} ${rots[i % rots.length]} flex flex-col justify-between`;
                     card.innerHTML = `
+                        <span class="${st.cls}">${st.text}</span>
                         <div>
-                            <img src="${ph.dataUrl}" class="w-full aspect-[4/3] object-cover bg-zinc-900 rounded-sm">
+                            <img src="${ph.dataUrl}" class="w-full aspect-[4/3] object-cover bg-zinc-900 rounded-sm shadow-inner">
                             ${ph.challengeText ? `<div class="mt-2 px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold text-center truncate">🎯 ${escapeHTML(ph.challengeText)}</div>` : ''}
                             <p class="font-handwriting text-2xl text-slate-800 text-center mt-2 px-1 leading-tight min-h-[1.75rem]">${escapeHTML(ph.caption || '')}</p>
                         </div>
@@ -2075,6 +2110,41 @@
                         </div>`;
                     ag.appendChild(div);
                 });
+
+                // Lista utenti per la gestione admin
+                const usersMap = {};
+                photosList.forEach(ph => {
+                    const key = ph.authorId || ph.authorName;
+                    if (!usersMap[key]) {
+                        usersMap[key] = { id: key, name: ph.authorName || 'Anonimo', photos: 0 };
+                    }
+                    usersMap[key].photos += 1;
+                });
+                const usersArr = Object.values(usersMap).sort((a, b) => a.name.localeCompare(b.name));
+                const usersCountEl = document.getElementById('admin-users-count');
+                const usersListEl = document.getElementById('admin-users-list');
+                const usersEmptyEl = document.getElementById('admin-users-empty');
+                if (usersCountEl && usersListEl && usersEmptyEl) {
+                    usersCountEl.textContent = usersArr.length;
+                    usersListEl.innerHTML = '';
+                    usersEmptyEl.classList.toggle('hidden', usersArr.length > 0);
+                    usersArr.forEach(u => {
+                        const row = document.createElement('div');
+                        row.className = "flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-slate-950/70 border border-white/10";
+                        row.innerHTML = `
+                            <div class="min-w-0">
+                                <div class="text-sm font-bold text-white truncate">${escapeHTML(u.name)}</div>
+                                <div class="text-[11px] text-slate-400">📸 ${u.photos} foto</div>
+                            </div>
+                            <button data-uid="${escapeHTML(u.id)}" data-uname="${escapeHTML(u.name)}"
+                                class="admin-del-user-btn px-3 py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white text-xs font-bold shrink-0 transition active:scale-95">
+                                Elimina
+                            </button>
+                        `;
+                        row.querySelector('.admin-del-user-btn').addEventListener('click', () => adminDeleteUser(u.id, u.name));
+                        usersListEl.appendChild(row);
+                    });
+                }
             } else {
                 navGrid.className = "max-w-lg mx-auto grid grid-cols-4 gap-1";
                 navAdmin.classList.add('hidden');
